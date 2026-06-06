@@ -1,0 +1,17 @@
+workflow: full
+phase: build
+design_doc: docs/superpowers/specs/2026-06-04-hospital-bed-report-design.md
+plan: docs/superpowers/plans/2026-06-06-hospital-bed-report-build.md
+base_ref: null
+build_mode: null
+build_pause: null
+isolation: null
+verify_mode: light
+verify_result: pending
+verification_report: null
+branch_status: pending
+created_at: 2026-06-04
+verified_at: null
+archived: false
+handoff_context: openspec/changes/hospital-bed-report/.comet/handoff/design-context.json
+handoff_hash: 4bc281d3bec54c5c3aa422531ce1e1ec85235df24f806a3b6c2cdec7785189f4

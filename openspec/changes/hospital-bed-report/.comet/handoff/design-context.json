@@ -1,0 +1,13 @@
+{
+  "change": "hospital-bed-report",
+  "phase": "design",
+  "mode": "compact",
+  "canonical_spec": "openspec",
+  "generated_by": "comet-handoff.sh",
+  "context_hash": "4bc281d3bec54c5c3aa422531ce1e1ec85235df24f806a3b6c2cdec7785189f4",
+  "files": [
+    { "path": "openspec/changes/hospital-bed-report/proposal.md", "sha256": "b9e8e8d40b5cb13b8d5dd6fca3c6848e1d29a15a4e5da57f8dbcdd4eb8edb0df" },
+    { "path": "openspec/changes/hospital-bed-report/design.md", "sha256": "924054b4a10a3ce743a59e1013dd30a2fd322aa67f55072b1131355857d5d3b1" },
+    { "path": "openspec/changes/hospital-bed-report/tasks.md", "sha256": "e5b47d8a8adce633e662b948fc21e3e1692eb01b37bc73f40562f036e6391f52" }
+  ]
+}

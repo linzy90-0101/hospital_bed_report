@@ -1,0 +1,774 @@
+{
+  "beds": [
+    {
+      "bed_id": "新界|||21",
+      "hospital": "新界",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "21"
+    },
+    {
+      "bed_id": "港岛|||18",
+      "hospital": "港岛",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "18"
+    },
+    {
+      "bed_id": "九龙|||18",
+      "hospital": "九龙",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "18"
+    },
+    {
+      "bed_id": "新界|||20",
+      "hospital": "新界",
+      "department": "眼科",
+      "floor": "",
+      "room": "",
+      "bed_no": "20"
+    },
+    {
+      "bed_id": "新界|||17",
+      "hospital": "新界",
+      "department": "眼科",
+      "floor": "",
+      "room": "",
+      "bed_no": "17"
+    },
+    {
+      "bed_id": "新界|||18",
+      "hospital": "新界",
+      "department": "眼科",
+      "floor": "",
+      "room": "",
+      "bed_no": "18"
+    },
+    {
+      "bed_id": "新界|||19",
+      "hospital": "新界",
+      "department": "眼科",
+      "floor": "",
+      "room": "",
+      "bed_no": "19"
+    },
+    {
+      "bed_id": "港岛|||15",
+      "hospital": "港岛",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "15"
+    },
+    {
+      "bed_id": "港岛|||13",
+      "hospital": "港岛",
+      "department": "眼科",
+      "floor": "",
+      "room": "",
+      "bed_no": "13"
+    },
+    {
+      "bed_id": "港岛|||17",
+      "hospital": "港岛",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "17"
+    },
+    {
+      "bed_id": "九龙|||13",
+      "hospital": "九龙",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "13"
+    },
+    {
+      "bed_id": "九龙|||15",
+      "hospital": "九龙",
+      "department": "眼科",
+      "floor": "",
+      "room": "",
+      "bed_no": "15"
+    },
+    {
+      "bed_id": "港岛|||9",
+      "hospital": "港岛",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "9"
+    },
+    {
+      "bed_id": "港岛|||16",
+      "hospital": "港岛",
+      "department": "耳鼻喉科",
+      "floor": "",
+      "room": "",
+      "bed_no": "16"
+    },
+    {
+      "bed_id": "港岛|||14",
+      "hospital": "港岛",
+      "department": "眼科",
+      "floor": "",
+      "room": "",
+      "bed_no": "14"
+    },
+    {
+      "bed_id": "港岛|||12",
+      "hospital": "港岛",
+      "department": "妇产科",
+      "floor": "",
+      "room": "",
+      "bed_no": "12"
+    },
+    {
+      "bed_id": "港岛|||8",
+      "hospital": "港岛",
+      "department": "骨科",
+      "floor": "",
+      "room": "",
+      "bed_no": "8"
+    },
+    {
+      "bed_id": "港岛|||7",
+      "hospital": "港岛",
+      "department": "重症监护科",
+      "floor": "",
+      "room": "",
+      "bed_no": "7"
+    },
+    {
+      "bed_id": "港岛|||11",
+      "hospital": "港岛",
+      "department": "泌尿科",
+      "floor": "",
+      "room": "",
+      "bed_no": "11"
+    },
+    {
+      "bed_id": "港岛|||6",
+      "hospital": "港岛",
+      "department": "泌尿科",
+      "floor": "",
+      "room": "",
+      "bed_no": "6"
+    },
+    {
+      "bed_id": "港岛|||",
+      "hospital": "港岛",
+      "department": "内科",
+      "floor": "",
+      "room": "",
+      "bed_no": ""
+    },
+    {
+      "bed_id": "港岛|||3",
+      "hospital": "港岛",
+      "department": "神经外科",
+      "floor": "",
+      "room": "",
+      "bed_no": "3"
+    },
+    {
+      "bed_id": "港岛|||10",
+      "hospital": "港岛",
+      "department": "外科",
+      "floor": "",
+      "room": "",
+      "bed_no": "10"
+    },
+    {
+      "bed_id": "港岛|||5",
+      "hospital": "港岛",
+      "department": "儿科",
+      "floor": "",
+      "room": "",
+      "bed_no": "5"
+    },
+    {
+      "bed_id": "港岛|||2",
+      "hospital": "港岛",
+      "department": "儿科",
+      "floor": "",
+      "room": "",
+      "bed_no": "2"
+    },
+    {
+      "bed_id": "港岛|||4",
+      "hospital": "港岛",
+      "department": "心胸外科",
+      "floor": "",
+      "room": "",
+      "bed_no": "4"
+    },
+    {
+      "bed_id": "港岛|||1",
+      "hospital": "港岛",
+      "department": "心胸外科",
+      "floor": "",
+      "room": "",
+      "bed_no": "1"
+    },
+    {
+      "bed_id": "九龙|||17",
+      "hospital": "九龙",
+      "department": "眼科",
+      "floor": "",
+      "room": "",
+      "bed_no": "17"
+    },
+    {
+      "bed_id": "九龙|||10",
+      "hospital": "九龙",
+      "department": "耳鼻喉科",
+      "floor": "",
+      "room": "",
+      "bed_no": "10"
+    },
+    {
+      "bed_id": "九龙|||14",
+      "hospital": "九龙",
+      "department": "耳鼻喉科",
+      "floor": "",
+      "room": "",
+      "bed_no": "14"
+    },
+    {
+      "bed_id": "九龙|||2",
+      "hospital": "九龙",
+      "department": "妇产科",
+      "floor": "",
+      "room": "",
+      "bed_no": "2"
+    },
+    {
+      "bed_id": "九龙|||8",
+      "hospital": "九龙",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "8"
+    },
+    {
+      "bed_id": "九龙|||16",
+      "hospital": "九龙",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "16"
+    },
+    {
+      "bed_id": "九龙|||5",
+      "hospital": "九龙",
+      "department": "康复科",
+      "floor": "",
+      "room": "",
+      "bed_no": "5"
+    },
+    {
+      "bed_id": "九龙|||4",
+      "hospital": "九龙",
+      "department": "外科",
+      "floor": "",
+      "room": "",
+      "bed_no": "4"
+    },
+    {
+      "bed_id": "九龙|||6",
+      "hospital": "九龙",
+      "department": "外科",
+      "floor": "",
+      "room": "",
+      "bed_no": "6"
+    },
+    {
+      "bed_id": "九龙|||12",
+      "hospital": "九龙",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "12"
+    },
+    {
+      "bed_id": "九龙|||3",
+      "hospital": "九龙",
+      "department": "老年科",
+      "floor": "",
+      "room": "",
+      "bed_no": "3"
+    },
+    {
+      "bed_id": "九龙|||1",
+      "hospital": "九龙",
+      "department": "老年科",
+      "floor": "",
+      "room": "",
+      "bed_no": "1"
+    },
+    {
+      "bed_id": "九龙|||9",
+      "hospital": "九龙",
+      "department": "外科",
+      "floor": "",
+      "room": "",
+      "bed_no": "9"
+    },
+    {
+      "bed_id": "九龙|||11",
+      "hospital": "九龙",
+      "department": "耳鼻喉科",
+      "floor": "",
+      "room": "",
+      "bed_no": "11"
+    },
+    {
+      "bed_id": "九龙|||",
+      "hospital": "九龙",
+      "department": "内科",
+      "floor": "",
+      "room": "",
+      "bed_no": ""
+    },
+    {
+      "bed_id": "九龙|||7",
+      "hospital": "九龙",
+      "department": "精神科",
+      "floor": "",
+      "room": "",
+      "bed_no": "7"
+    },
+    {
+      "bed_id": "新界|||15",
+      "hospital": "新界",
+      "department": "康复科",
+      "floor": "",
+      "room": "",
+      "bed_no": "15"
+    },
+    {
+      "bed_id": "新界|||11",
+      "hospital": "新界",
+      "department": "重症监护科",
+      "floor": "",
+      "room": "",
+      "bed_no": "11"
+    },
+    {
+      "bed_id": "新界|||12",
+      "hospital": "新界",
+      "department": "神经外科",
+      "floor": "",
+      "room": "",
+      "bed_no": "12"
+    },
+    {
+      "bed_id": "新界|||6",
+      "hospital": "新界",
+      "department": "老年科",
+      "floor": "",
+      "room": "",
+      "bed_no": "6"
+    },
+    {
+      "bed_id": "新界|||5",
+      "hospital": "新界",
+      "department": "泌尿科",
+      "floor": "",
+      "room": "",
+      "bed_no": "5"
+    },
+    {
+      "bed_id": "新界|||16",
+      "hospital": "新界",
+      "department": "耳鼻喉科",
+      "floor": "",
+      "room": "",
+      "bed_no": "16"
+    },
+    {
+      "bed_id": "新界|||4",
+      "hospital": "新界",
+      "department": "耳鼻喉科",
+      "floor": "",
+      "room": "",
+      "bed_no": "4"
+    },
+    {
+      "bed_id": "新界|||14",
+      "hospital": "新界",
+      "department": "妇产科",
+      "floor": "",
+      "room": "",
+      "bed_no": "14"
+    },
+    {
+      "bed_id": "新界|||9",
+      "hospital": "新界",
+      "department": "妇产科",
+      "floor": "",
+      "room": "",
+      "bed_no": "9"
+    },
+    {
+      "bed_id": "新界|||2",
+      "hospital": "新界",
+      "department": "妇产科",
+      "floor": "",
+      "room": "",
+      "bed_no": "2"
+    },
+    {
+      "bed_id": "新界|||1",
+      "hospital": "新界",
+      "department": "老年科",
+      "floor": "",
+      "room": "",
+      "bed_no": "1"
+    },
+    {
+      "bed_id": "新界|||10",
+      "hospital": "新界",
+      "department": "重症监护科",
+      "floor": "",
+      "room": "",
+      "bed_no": "10"
+    },
+    {
+      "bed_id": "新界|||3",
+      "hospital": "新界",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "3"
+    },
+    {
+      "bed_id": "新界|||7",
+      "hospital": "新界",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "7"
+    },
+    {
+      "bed_id": "新界|||13",
+      "hospital": "新界",
+      "department": "皮肤科",
+      "floor": "",
+      "room": "",
+      "bed_no": "13"
+    },
+    {
+      "bed_id": "新界|||",
+      "hospital": "新界",
+      "department": "精神科",
+      "floor": "",
+      "room": "",
+      "bed_no": ""
+    },
+    {
+      "bed_id": "新界|||8",
+      "hospital": "新界",
+      "department": "心胸外科",
+      "floor": "",
+      "room": "",
+      "bed_no": "8"
+    }
+  ],
+  "metrics_daily": [
+    {
+      "hospital": "九龙",
+      "department": "内科",
+      "timestamp": null,
+      "total_beds": 6137,
+      "occupied_beds": 5622,
+      "free_beds": 515,
+      "occupancy_rate": 0.9160827766009451
+    },
+    {
+      "hospital": "九龙",
+      "department": "外科",
+      "timestamp": null,
+      "total_beds": 2985,
+      "occupied_beds": 2985,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "九龙",
+      "department": "妇产科",
+      "timestamp": null,
+      "total_beds": 2249,
+      "occupied_beds": 2249,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "九龙",
+      "department": "康复科",
+      "timestamp": null,
+      "total_beds": 1179,
+      "occupied_beds": 1179,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "九龙",
+      "department": "皮肤科",
+      "timestamp": null,
+      "total_beds": 1197,
+      "occupied_beds": 1197,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "九龙",
+      "department": "眼科",
+      "timestamp": null,
+      "total_beds": 65,
+      "occupied_beds": 65,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "九龙",
+      "department": "精神科",
+      "timestamp": null,
+      "total_beds": 955,
+      "occupied_beds": 955,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "九龙",
+      "department": "老年科",
+      "timestamp": null,
+      "total_beds": 4125,
+      "occupied_beds": 4125,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "九龙",
+      "department": "耳鼻喉科",
+      "timestamp": null,
+      "total_beds": 925,
+      "occupied_beds": 925,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "妇产科",
+      "timestamp": null,
+      "total_beds": 3382,
+      "occupied_beds": 3382,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "康复科",
+      "timestamp": null,
+      "total_beds": 182,
+      "occupied_beds": 182,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "心胸外科",
+      "timestamp": null,
+      "total_beds": 1086,
+      "occupied_beds": 1086,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "泌尿科",
+      "timestamp": null,
+      "total_beds": 1429,
+      "occupied_beds": 1429,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "皮肤科",
+      "timestamp": null,
+      "total_beds": 3431,
+      "occupied_beds": 3431,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "眼科",
+      "timestamp": null,
+      "total_beds": 129,
+      "occupied_beds": 129,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "神经外科",
+      "timestamp": null,
+      "total_beds": 446,
+      "occupied_beds": 446,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "精神科",
+      "timestamp": null,
+      "total_beds": 3452,
+      "occupied_beds": 2750,
+      "free_beds": 702,
+      "occupancy_rate": 0.7966396292004635
+    },
+    {
+      "hospital": "新界",
+      "department": "老年科",
+      "timestamp": null,
+      "total_beds": 3066,
+      "occupied_beds": 3066,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "耳鼻喉科",
+      "timestamp": null,
+      "total_beds": 1841,
+      "occupied_beds": 1841,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "新界",
+      "department": "重症监护科",
+      "timestamp": null,
+      "total_beds": 1371,
+      "occupied_beds": 1371,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "儿科",
+      "timestamp": null,
+      "total_beds": 3087,
+      "occupied_beds": 3087,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "内科",
+      "timestamp": null,
+      "total_beds": 8179,
+      "occupied_beds": 7692,
+      "free_beds": 487,
+      "occupancy_rate": 0.9404572686147451
+    },
+    {
+      "hospital": "港岛",
+      "department": "外科",
+      "timestamp": null,
+      "total_beds": 353,
+      "occupied_beds": 353,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "妇产科",
+      "timestamp": null,
+      "total_beds": 157,
+      "occupied_beds": 157,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "心胸外科",
+      "timestamp": null,
+      "total_beds": 3717,
+      "occupied_beds": 3717,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "泌尿科",
+      "timestamp": null,
+      "total_beds": 1128,
+      "occupied_beds": 1128,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "皮肤科",
+      "timestamp": null,
+      "total_beds": 460,
+      "occupied_beds": 460,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "眼科",
+      "timestamp": null,
+      "total_beds": 135,
+      "occupied_beds": 135,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "神经外科",
+      "timestamp": null,
+      "total_beds": 1607,
+      "occupied_beds": 1607,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "耳鼻喉科",
+      "timestamp": null,
+      "total_beds": 22,
+      "occupied_beds": 22,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "重症监护科",
+      "timestamp": null,
+      "total_beds": 734,
+      "occupied_beds": 734,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    },
+    {
+      "hospital": "港岛",
+      "department": "骨科",
+      "timestamp": null,
+      "total_beds": 562,
+      "occupied_beds": 562,
+      "free_beds": 0,
+      "occupancy_rate": 1.0
+    }
+  ]
+}
