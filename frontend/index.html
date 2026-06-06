@@ -76,6 +76,17 @@
       const deptList = document.getElementById('deptList');
       deptList.innerHTML = '<ul>'+depts.map(d=>`<li><strong>${d}</strong>: ${byDept[d].occupied}/${byDept[d].total} occupied</li>`).join('')+'</ul>';
 
+      // meta info
+      const meta = pkg.meta || {};
+      const metaHtml = `<div style="margin-top:12px;padding:8px;border:1px solid #eee;background:#fafafa;font-size:12px">`+
+        `<div><strong>Generated:</strong> ${meta.generated_at || 'n/a'}</div>`+
+        `<div><strong>DB path:</strong> ${meta.db_path || 'n/a'}</div>`+
+        `<div><strong>Raw rows:</strong> ${meta.raw_rows ?? 'n/a'}</div>`+
+        `<div><strong>Total beds:</strong> ${meta.total_beds ?? 'n/a'}</div>`+
+        `<div><strong>Metrics last ts:</strong> ${meta.metrics_last_timestamp || 'n/a'}</div>`+
+        `</div>`;
+      deptList.insertAdjacentHTML('beforeend', metaHtml);
+
       // beds table sample
       const beds = pkg.beds || [];
       const sample = beds.slice(0,50);

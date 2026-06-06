@@ -27,6 +27,29 @@ def gen(db_path=None, out_json=None):
         package['metrics_daily'] = [dict(hospital=r[0], department=r[1], timestamp=r[2], total_beds=r[3], occupied_beds=r[4], free_beds=r[5], occupancy_rate=r[6]) for r in rows]
     except Exception:
         package['metrics_daily'] = []
+    # attach metadata for UI and auditing
+    try:
+        cur.execute('SELECT COUNT(*) FROM occupancy_events')
+        raw_rows = cur.fetchone()[0]
+    except Exception:
+        raw_rows = None
+    try:
+        cur.execute('SELECT COUNT(*) FROM beds')
+        total_beds = cur.fetchone()[0]
+    except Exception:
+        total_beds = None
+    try:
+        cur.execute('SELECT MAX(timestamp) FROM metrics_daily')
+        last_ts = cur.fetchone()[0]
+    except Exception:
+        last_ts = None
+    package['meta'] = {
+        'generated_at': __import__('datetime').datetime.utcnow().isoformat() + 'Z',
+        'db_path': db_path,
+        'raw_rows': raw_rows,
+        'total_beds': total_beds,
+        'metrics_last_timestamp': last_ts
+    }
     os.makedirs(os.path.dirname(out_json), exist_ok=True)
     with open(out_json, 'w', encoding='utf-8') as f:
         json.dump(package, f, ensure_ascii=False, indent=2)

@@ -1,11 +1,14 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException, Query
-from fastapi.responses import StreamingResponse
+from fastapi import FastAPI, UploadFile, File, HTTPException, Query, Header
+from fastapi.responses import StreamingResponse, JSONResponse
 import sqlite3
 import os
 import io
 import csv
 from typing import Optional
 from datetime import datetime
+import hmac
+import hashlib
+import base64
 
 DB_PATH = os.path.join(os.path.dirname(__file__), '..', 'data', 'demo.db')
 DB_PATH = os.path.abspath(DB_PATH)
@@ -14,6 +17,42 @@ if not os.path.exists(DATA_DIR):
     os.makedirs(DATA_DIR, exist_ok=True)
 
 app = FastAPI(title='Hospital Bed Report Demo')
+
+# Simple JWT-like helpers using HMAC-SHA256 (no external deps) for demo purposes
+SECRET = os.environ.get('HBR_SECRET', 'dev-secret')
+
+
+def _b64u(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b'=').decode('ascii')
+
+
+def _sign(payload_b64: str) -> str:
+    return _b64u(hmac.new(SECRET.encode('utf-8'), payload_b64.encode('ascii'), hashlib.sha256).digest())
+
+
+def create_token(payload: dict) -> str:
+    header = _b64u(b'{"alg":"HS256","typ":"JWT"}')
+    import json
+    payload_bytes = json.dumps(payload, separators=(',', ':')).encode('utf-8')
+    payload_b64 = _b64u(payload_bytes)
+    sig = _sign(header + '.' + payload_b64)
+    return header + '.' + payload_b64 + '.' + sig
+
+
+def verify_token(token: str) -> Optional[dict]:
+    try:
+        parts = token.split('.')
+        if len(parts) != 3:
+            return None
+        header, payload_b64, sig = parts
+        expected = _sign(header + '.' + payload_b64)
+        if not hmac.compare_digest(expected, sig):
+            return None
+        payload_json = base64.urlsafe_b64decode(payload_b64 + '==')
+        import json
+        return json.loads(payload_json)
+    except Exception:
+        return None
 
 
 def ensure_tables():
@@ -43,6 +82,19 @@ def ensure_tables():
     conn.close()
 
 ensure_tables()
+
+
+@app.post('/auth/token')
+async def get_token(creds: dict):
+    # Demo: accept username/password in JSON and return token
+    username = creds.get('username')
+    password = creds.get('password')
+    # simple hardcoded demo user
+    if username == 'admin' and password == 'password':
+        payload = {'sub': username, 'role': 'admin', 'iat': int(datetime.utcnow().timestamp())}
+        token = create_token(payload)
+        return {'access_token': token, 'token_type': 'bearer'}
+    raise HTTPException(status_code=401, detail='invalid credentials')
 
 
 @app.post('/api/import')
@@ -156,7 +208,14 @@ def get_metrics(group_by: str = Query('department', regex='^(department|hospital
 
 
 @app.get('/api/export')
-def export_beds(hospital: Optional[str] = None, department: Optional[str] = None, floor: Optional[str] = None):
+def export_beds(hospital: Optional[str] = None, department: Optional[str] = None, floor: Optional[str] = None, authorization: Optional[str] = Header(None)):
+    # require Authorization: Bearer <token>
+    if not authorization or not authorization.startswith('Bearer '):
+        raise HTTPException(status_code=401, detail='Missing or invalid Authorization header')
+    token = authorization.split(' ',1)[1]
+    payload = verify_token(token)
+    if not payload or payload.get('role') != 'admin':
+        raise HTTPException(status_code=403, detail='Insufficient privileges')
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     query = 'SELECT bed_id, hospital, department, floor, room, bed_no FROM beds'
@@ -196,4 +255,15 @@ def export_beds(hospital: Optional[str] = None, department: Optional[str] = None
         conn.close()
 
     return StreamingResponse(iter_csv(), media_type='text/csv', headers={'Content-Disposition':'attachment; filename="beds_export.csv"'})
+
+
+@app.get('/api/package')
+def get_package():
+    # return the demo package JSON
+    pkg_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'demo', 'data_package.json'))
+    if not os.path.exists(pkg_path):
+        return JSONResponse({'error':'demo package not found'}, status_code=404)
+    with open(pkg_path, 'r', encoding='utf-8') as f:
+        import json
+        return json.load(f)
 

@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  sample-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Generate demo package
+        run: |
+          python3 backend/etl/aggregate_sql.py backend/data/demo.db || true
+          python3 scripts/gen_demo_package_sql.py backend/data/demo.db demo/data_package.json || true
+      - name: Run sample checks
+        run: |
+          python3 scripts/sample_checks_sql.py backend/data/demo.db
