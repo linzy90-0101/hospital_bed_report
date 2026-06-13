@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "name": "hk-default",
+    "mode": "dark",
+    "version": "1.0.0",
+    "timezone": "Asia/Hong_Kong"
+  },
+  "color": {
+    "primary": "#0B5FFF",
+    "primary-600": "#084CD1",
+    "bg": "#071225",
+    "surface": "#0f2130",
+    "muted": "#6b7a89",
+    "text": "#E6EFF8",
+    "text-muted": "#A8B6C6",
+    "success": "#2ecc71",
+    "warning": "#f39c12",
+    "error": "#ff6b6b",
+    "region": {
+      "region-1": "#2ECC71",
+      "region-2": "#F1C40F",
+      "region-3": "#3498DB"
+    },
+    "chartPalette": ["#2ECC71","#F1C40F","#3498DB","#9B59B6","#E67E22","#E74C3C"]
+  },
+  "typography": {
+    "fontFamily": "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue'",
+    "h1": "20px",
+    "h2": "16px",
+    "body": "14px",
+    "monospace": "'Fira Code', monospace"
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "16px",
+    "lg": "24px",
+    "xl": "32px"
+  },
+  "radii": {
+    "sm": "4px",
+    "md": "8px",
+    "lg": "12px"
+  },
+  "elevation": {
+    "level-1": "0 1px 2px rgba(0,0,0,0.2)",
+    "level-2": "0 4px 8px rgba(0,0,0,0.25)"
+  }
+}

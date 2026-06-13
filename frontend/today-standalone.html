@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Today — Hospital Bed Overview (Standalone)</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    :root{
+      --color-primary: #0B5FFF;
+      --color-primary-600: #084CD1;
+      --color-bg: #071225;
+      --color-surface: #0f2130;
+      --color-muted: #6b7a89;
+      --color-text: #E6EFF8;
+      --color-text-muted: #A8B6C6;
+      --color-success: #2ecc71;
+      --color-warning: #f39c12;
+      --color-error: #ff6b6b;
+      --region-1: #2ECC71;
+      --region-2: #F1C40F;
+      --region-3: #3498DB;
+      --typography-fontFamily: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue';
+      --typography-h1: 20px;
+      --typography-body: 14px;
+      --spacing-md: 16px;
+      --radii-md: 8px;
+      --elevation-1: 0 1px 2px rgba(0,0,0,0.2);
+    }
+    html,body{height:100%;margin:0;font-family:var(--typography-fontFamily);background:var(--color-bg);color:var(--color-text)}
+    .container{max-width:1100px;margin:24px auto;padding:16px}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    h1{margin:0;font-size:var(--typography-h1)}
+    .controls select{padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:var(--color-surface);color:var(--color-text)}
+    .cards{display:flex;gap:12px;margin-bottom:16px}
+    .card{background:var(--color-surface);padding:12px;border-radius:var(--radii-md);box-shadow:var(--elevation-1);flex:1}
+    .card .muted{color:var(--color-text-muted);font-size:12px}
+    .card .big{font-size:24px;font-weight:700;margin-top:6px}
+    .chart-card{background:var(--color-surface);padding:12px;border-radius:8px;box-shadow:var(--elevation-1)}
+    .chart-placeholder{height:320px;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted)}
+    footer{margin-top:18px;color:var(--color-text-muted);font-size:12px}
+    @media (max-width:800px){.cards{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Today — Hospital Bed Overview (20:00 snapshot)</h1>
+      <div class="controls">
+        <label style="margin-right:8px;color:var(--color-text-muted)">Region</label>
+        <select id="regionSelect">
+          <option value="all">All Regions</option>
+          <option value="region-1">Region A</option>
+          <option value="region-2">Region B</option>
+          <option value="region-3">Region C</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="muted">Hong Kong</div>
+        <div class="big" id="hkRate">使用率 —</div>
+        <div style="margin-top:6px;font-size:12px" id="hkCounts">总病房: — • 空床: —</div>
+      </div>
+      <div class="card">
+        <div class="muted">Region A</div>
+        <div class="big" id="r1Rate">使用率 —</div>
+        <div style="margin-top:6px;font-size:12px" id="r1Counts">总病房: — • 空床: —</div>
+      </div>
+      <div class="card">
+        <div class="muted">Region B</div>
+        <div class="big" id="r2Rate">使用率 —</div>
+        <div style="margin-top:6px;font-size:12px" id="r2Counts">总病房: — • 空床: —</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div style="margin-bottom:8px;font-weight:600">Hospitals — 使用率柱状图</div>
+      <div id="hospitalsChart" style="height:320px"></div>
+    </div>
+
+    <footer>Standalone demo — open this HTML file directly (no server required). Data are mock values for demo only.</footer>
+  </div>
+
+  <script>
+    // Mock data (could be replaced by loading a JSON file via file input)
+    const data = {
+      meta: { snapshot: '2023-12-30T20:00:00+08:00', timezone: 'Asia/Hong_Kong' },
+      summary: {
+        hk: { rate: 78, total: 8432, free: 1854 },
+        r1: { rate: 82, total: 2432, free: 432 },
+        r2: { rate: 75, total: 3400, free: 850 }
+      },
+      hospitals: [
+        { name: 'QEH', rate: 80, total: 1200, free: 200 },
+        { name: 'PMH', rate: 70, total: 600, free: 120 },
+        { name: 'POH', rate: 75, total: 760, free: 160 },
+        { name: 'KWH', rate: 68, total: 500, free: 90 },
+        { name: 'AH',  rate: 82, total: 280, free: 230 }
+      ]
+    }
+
+    function applySummary() {
+      document.getElementById('hkRate').textContent = `使用率 ${data.summary.hk.rate}%`
+      document.getElementById('hkCounts').textContent = `总病房: ${data.summary.hk.total} • 空床: ${data.summary.hk.free}`
+      document.getElementById('r1Rate').textContent = `使用率 ${data.summary.r1.rate}%`
+      document.getElementById('r1Counts').textContent = `总病房: ${data.summary.r1.total} • 空床: ${data.summary.r1.free}`
+      document.getElementById('r2Rate').textContent = `使用率 ${data.summary.r2.rate}%`
+      document.getElementById('r2Counts').textContent = `总病房: ${data.summary.r2.total} • 空床: ${data.summary.r2.free}`
+    }
+
+    function initChart() {
+      const chartDom = document.getElementById('hospitalsChart')
+      const chart = echarts.init(chartDom)
+      const names = data.hospitals.map(h=>h.name)
+      const rates = data.hospitals.map(h=>h.rate)
+      const totals = data.hospitals.map(h=>h.total)
+      const frees = data.hospitals.map(h=>h.free)
+
+      const option = {
+        backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim() || '#071225',
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          formatter: function(params){
+            const idx = params[0].dataIndex
+            return `${names[idx]}<br/>使用率: ${rates[idx]}%<br/>总床: ${totals[idx]} • 空床: ${frees[idx]}`
+          }
+        },
+        xAxis: { type: 'category', data: names, axisLine: { lineStyle: { color: getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim() } }, axisLabel: { color: getComputedStyle(document.documentElement).getPropertyValue('--color-text').trim() } },
+        yAxis: { type: 'value', axisLabel: { formatter: '{value} %', color: getComputedStyle(document.documentElement).getPropertyValue('--color-text').trim() } },
+        series: [{ name: '使用率', type: 'bar', data: rates, itemStyle: { color: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() }, barWidth: '48%' }]
+      }
+      chart.setOption(option)
+      window.addEventListener('resize', ()=>chart.resize())
+    }
+
+    document.getElementById('regionSelect').addEventListener('change', (e)=>{
+      // for demo, just log and could filter data
+      console.log('Selected region', e.target.value)
+    })
+
+    // Initialize demo
+    applySummary()
+    initChart()
+
+    // Helper: allow loading a local JSON via input if user wants to view real data (optional)
+  </script>
+</body>
+</html>

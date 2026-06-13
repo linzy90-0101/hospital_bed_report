@@ -1,0 +1,14 @@
+{
+  "start_date": "2026-06-13",
+  "end_date": "2026-06-13",
+  "unit": "daily_snapshot_20pm",
+  "series": [
+    {
+      "date": "2026-06-13",
+      "total_beds": 119546,
+      "available_beds": 3408,
+      "occupied_beds": 116138,
+      "occupancy_rate": 97.15
+    }
+  ]
+}

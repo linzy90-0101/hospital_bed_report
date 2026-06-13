@@ -1,0 +1,47 @@
+{
+  "regions": [
+    {
+      "region_id": "hk",
+      "region_name": "香港",
+      "subregions": [
+        {
+          "subregion_id": "sr_xinjie",
+          "subregion_name": "新界",
+          "hospitals": [
+            {"hospital_id": "hosp_1", "hospital_name": "新界"}
+          ]
+        },
+        {
+          "subregion_id": "sr_gangdao",
+          "subregion_name": "港岛",
+          "hospitals": [
+            {"hospital_id": "hosp_2", "hospital_name": "港岛"}
+          ]
+        },
+        {
+          "subregion_id": "sr_jiulong",
+          "subregion_name": "九龙",
+          "hospitals": [
+            {"hospital_id": "hosp_3", "hospital_name": "九龙"}
+          ]
+        }
+      ]
+    }
+  ],
+  "departments": [
+    {"department_id": "dept_1", "department_name": "皮肤科"},
+    {"department_id": "dept_2", "department_name": "眼科"},
+    {"department_id": "dept_3", "department_name": "耳鼻喉科"},
+    {"department_id": "dept_4", "department_name": "妇产科"},
+    {"department_id": "dept_5", "department_name": "外科"},
+    {"department_id": "dept_6", "department_name": "康复科"},
+    {"department_id": "dept_7", "department_name": "老年科"},
+    {"department_id": "dept_8", "department_name": "精神科"},
+    {"department_id": "dept_9", "department_name": "心胸外科"},
+    {"department_id": "dept_10", "department_name": "重症监护科"},
+    {"department_id": "dept_11", "department_name": "泌尿科"},
+    {"department_id": "dept_12", "department_name": "儿科"},
+    {"department_id": "dept_13", "department_name": "神经外科"},
+    {"department_id": "dept_14", "department_name": "内科"}
+  ]
+}

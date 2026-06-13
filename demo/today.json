@@ -1,0 +1,170 @@
+{
+  "timestamp": "2026-06-13T20:00:00+08:00",
+  "summary": {
+    "region": {
+      "region_id": "hk",
+      "region_name": "香港",
+      "total_beds": 119546,
+      "available_beds": 3408,
+      "occupied_beds": 116138,
+      "occupancy_rate": 97.15
+    },
+    "subregions": []
+  },
+  "hospitals": [
+    {
+      "hospital_id": "九龙",
+      "hospital_name": "九龙",
+      "total_beds": 39634,
+      "available_beds": 1030,
+      "occupied_beds": 38604,
+      "occupancy_rate": 97.4
+    },
+    {
+      "hospital_id": "新界",
+      "hospital_name": "新界",
+      "total_beds": 39630,
+      "available_beds": 1404,
+      "occupied_beds": 38226,
+      "occupancy_rate": 96.46
+    },
+    {
+      "hospital_id": "港岛",
+      "hospital_name": "港岛",
+      "total_beds": 40282,
+      "available_beds": 974,
+      "occupied_beds": 39308,
+      "occupancy_rate": 97.58
+    }
+  ],
+  "departments_cross_table": {
+    "columns": [
+      "department_name",
+      "九龙",
+      "新界",
+      "港岛"
+    ],
+    "rows": [
+      {
+        "department_name": "儿科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "内科",
+        "values": {
+          "九龙": 1030,
+          "新界": 0,
+          "港岛": 974
+        }
+      },
+      {
+        "department_name": "外科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "妇产科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "康复科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "心胸外科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "泌尿科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "皮肤科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "眼科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "神经外科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "精神科",
+        "values": {
+          "九龙": 0,
+          "新界": 1404,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "老年科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "耳鼻喉科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "重症监护科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      },
+      {
+        "department_name": "骨科",
+        "values": {
+          "九龙": 0,
+          "新界": 0,
+          "港岛": 0
+        }
+      }
+    ]
+  }
+}
