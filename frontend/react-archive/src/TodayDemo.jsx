@@ -10,6 +10,16 @@ export default function TodayDemo() {
   const chartRef = useRef(null)
   const [region, setRegion] = useState('all')
 
+  // Mock summary data matching the API structure
+  const summary = {
+    region: { region_id: 'hk', region_name: '香港', total_beds: 119546, available_beds: 3408, occupied_beds: 116138, occupancy_rate: 97.15 },
+    subregions: [
+      { subregion_id: 'sr_jiulong', subregion_name: '九龙', total_beds: 39634, available_beds: 1030, occupied_beds: 38604, occupancy_rate: 97.4 },
+      { subregion_id: 'sr_xinjie', subregion_name: '新界', total_beds: 39630, available_beds: 1404, occupied_beds: 38226, occupancy_rate: 96.46 },
+      { subregion_id: 'sr_gangdao', subregion_name: '港岛', total_beds: 40282, available_beds: 974, occupied_beds: 39308, occupancy_rate: 97.58 }
+    ]
+  }
+
   useEffect(() => {
     applyTokensToDocument(tokens)
     try {
@@ -84,27 +94,22 @@ export default function TodayDemo() {
       </Row>
 
       <Row gutter={12} style={{ marginBottom: 16 }}>
-        <Col span={8}>
+        <Col span={6}>
           <Card style={{ background: 'var(--color-surface)', color: 'var(--color-text)' }}>
-            <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Hong Kong</div>
-            <div style={{ fontSize: 24, fontWeight: 700 }}>使用率 78%</div>
-            <div style={{ fontSize: 12, marginTop: 6 }}>总病房: 8,432 • 空床: 1,854</div>
+            <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>{summary.region.region_name}</div>
+            <div style={{ fontSize: 24, fontWeight: 700 }}>使用率 {summary.region.occupancy_rate}%</div>
+            <div style={{ fontSize: 12, marginTop: 6 }}>总病房: {summary.region.total_beds.toLocaleString()} • 空床: {summary.region.available_beds.toLocaleString()}</div>
           </Card>
         </Col>
-        <Col span={8}>
-          <Card style={{ background: 'var(--color-surface)', color: 'var(--color-text)' }}>
-            <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Region A</div>
-            <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--color-primary)' }}>使用率 82%</div>
-            <div style={{ fontSize: 12, marginTop: 6 }}>总病房: 2,432 • 空床: 432</div>
-          </Card>
-        </Col>
-        <Col span={8}>
-          <Card style={{ background: 'var(--color-surface)', color: 'var(--color-text)' }}>
-            <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>Region B</div>
-            <div style={{ fontSize: 24, fontWeight: 700 }}>使用率 75%</div>
-            <div style={{ fontSize: 12, marginTop: 6 }}>总病房: 3,400 • 空床: 850</div>
-          </Card>
-        </Col>
+        {summary.subregions.map(sr => (
+          <Col span={6} key={sr.subregion_id}>
+            <Card style={{ background: 'var(--color-surface)', color: 'var(--color-text)' }}>
+              <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>{sr.subregion_name}</div>
+              <div style={{ fontSize: 24, fontWeight: 700 }}>使用率 {sr.occupancy_rate}%</div>
+              <div style={{ fontSize: 12, marginTop: 6 }}>总病房: {sr.total_beds.toLocaleString()} • 空床: {sr.available_beds.toLocaleString()}</div>
+            </Card>
+          </Col>
+        ))}
       </Row>
 
       <Card style={{ background: 'var(--color-surface)', color: 'var(--color-text)' }}>

@@ -9,7 +9,32 @@
       "occupied_beds": 116138,
       "occupancy_rate": 97.15
     },
-    "subregions": []
+    "subregions": [
+      {
+        "subregion_id": "sr_jiulong",
+        "subregion_name": "九龙",
+        "total_beds": 39634,
+        "available_beds": 1030,
+        "occupied_beds": 38604,
+        "occupancy_rate": 97.4
+      },
+      {
+        "subregion_id": "sr_xinjie",
+        "subregion_name": "新界",
+        "total_beds": 39630,
+        "available_beds": 1404,
+        "occupied_beds": 38226,
+        "occupancy_rate": 96.46
+      },
+      {
+        "subregion_id": "sr_gangdao",
+        "subregion_name": "港岛",
+        "total_beds": 40282,
+        "available_beds": 974,
+        "occupied_beds": 39308,
+        "occupancy_rate": 97.58
+      }
+    ]
   },
   "hospitals": [
     {

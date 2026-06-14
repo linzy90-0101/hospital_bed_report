@@ -15,7 +15,9 @@ export default function TodayPage() {
   useEffect(() => {
     setLoading(true)
     const qs = []
+    if (filters.region) qs.push(`region_id=${encodeURIComponent(filters.region)}`)
     if (filters.hospital) qs.push(`hospital_id=${encodeURIComponent(filters.hospital)}`)
+    if (filters.department) qs.push(`department_id=${encodeURIComponent(filters.department)}`)
     fetch(`${API_BASE}/today/snapshot${qs.length?('?'+qs.join('&')):''}`)
       .then(r=>r.json())
       .then(j=> setData(j))

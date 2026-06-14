@@ -458,6 +458,9 @@ def api_mtd_summary(start_date: str = None, end_date: str = None, region_id: str
         'unit': data.get('unit', 'daily_snapshot_20pm'),
         'series': series[s:e],
         'series_total': total,
+        'by_region': data.get('by_region', []),
+        'subregion_series': data.get('subregion_series', []),
+        'hospital_series': data.get('hospital_series', []),
         'page': page,
         'limit': limit
     }
