@@ -1,0 +1,1871 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>医院病床使用率报告 — Hospital Bed Occupancy Report</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <!-- Fonts: Inter + Noto Sans SC for Chinese -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — from design-tokens.json (light mode)
+       ============================================================ */
+    :root {
+      --c-primary: #2563EB;
+      --c-primary-600: #1D4ED8;
+      --c-surface: #FFFFFF;
+      --c-page-bg: #F6F8FA;
+      --c-text-primary: #111827;
+      --c-text-muted: #6B7280;
+      --c-success: #10B981;
+      --c-warning: #F59E0B;
+      --c-danger: #EF4444;
+      --c-border: #E5E7EB;
+      --c-divider: #F3F4F6;
+      /* region card gradients */
+      --c-r1: #10B981;  --c-r1-600: #059669;
+      --c-r2: #FB923C;  --c-r2-600: #F97316;
+      --c-r3: #6366F1;  --c-r3-600: #4F46E5;
+      --c-card-hk-from: #2563EB;   --c-card-hk-to: #1D4ED8;
+      --c-card-gangdao-from: #10B981; --c-card-gangdao-to: #059669;
+      --c-card-jiulong-from: #FB923C; --c-card-jiulong-to: #F97316;
+      --c-card-xinjie-from: #6366F1; --c-card-xinjie-to: #4F46E5;
+      /* chart palette */
+      --chartPalette: #2563EB, #10B981, #FB923C, #6366F1, #F59E0B, #EF4444;
+      /* spacing */
+      --sp-xs: 4px;  --sp-sm: 8px;  --sp-md: 16px;  --sp-lg: 24px;  --sp-xl: 32px;
+      /* radii */
+      --r-sm: 4px;  --r-md: 8px;  --r-lg: 12px;
+      /* layout */
+      --sidebar-width: 240px;
+      --header-height: 72px;
+      /* elevation */
+      --elevation-1: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --elevation-2: 0 4px 6px rgba(0,0,0,.04), 0 2px 4px rgba(0,0,0,.03);
+      --elevation-3: 0 10px 15px rgba(0,0,0,.06), 0 4px 6px rgba(0,0,0,.04);
+      /* typography */
+      --font-family: 'Inter','Noto Sans SC',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+      --fs-h1: 28px;  --fs-h2: 20px;  --fs-h3: 16px;  --fs-body: 14px;  --fs-caption: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: var(--font-family);
+      background: var(--c-page-bg);
+      color: var(--c-text-primary);
+      font-size: var(--fs-body);
+    }
+
+    /* ============================================================
+       APP LAYOUT
+       ============================================================ */
+    .app-layout {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-height);
+      background: var(--c-surface);
+      border-bottom: 1px solid var(--c-border);
+      box-shadow: var(--elevation-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--sp-lg);
+      z-index: 100;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-md);
+    }
+    .header-logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--c-primary), var(--c-primary-600));
+      border-radius: var(--r-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .header h1 {
+      font-size: var(--fs-h1);
+      font-weight: 700;
+      color: var(--c-text-primary);
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+    }
+    .hdr-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--c-border);
+      background: var(--c-surface);
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-text-muted);
+      transition: all .2s;
+    }
+    .hdr-btn:hover { background: var(--c-page-bg); color: var(--c-text-primary); }
+    .data-badge {
+      font-size: var(--fs-caption);
+      padding: 3px 10px;
+      border-radius: 10px;
+      background: #E0E7FF;
+      color: var(--c-primary);
+      font-weight: 500;
+    }
+    .data-badge.imported {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+    .import-btn {
+      padding: 6px 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--c-primary);
+      background: transparent;
+      color: var(--c-primary);
+      cursor: pointer;
+      font-size: var(--fs-caption);
+      font-weight: 500;
+      transition: all .2s;
+    }
+    .import-btn:hover { background: var(--c-primary); color: #fff; }
+
+    /* ---- Sidebar ---- */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      height: 100vh;
+      padding-top: var(--header-height);
+      background: var(--c-surface);
+      border-right: 1px solid var(--c-border);
+      box-shadow: var(--elevation-1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 50;
+    }
+    .sidebar-nav {
+      padding: var(--sp-md) 0;
+    }
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      padding: 10px var(--sp-lg);
+      margin: 2px var(--sp-sm);
+      border-radius: var(--r-md);
+      cursor: pointer;
+      font-size: var(--fs-body);
+      font-weight: 500;
+      color: var(--c-text-muted);
+      transition: all .15s;
+      border: none;
+      background: none;
+      width: calc(100% - 16px);
+      text-align: left;
+    }
+    .sidebar-nav-item:hover { background: var(--c-page-bg); color: var(--c-text-primary); }
+    .sidebar-nav-item.active {
+      background: #EFF6FF;
+      color: var(--c-primary);
+      font-weight: 600;
+    }
+    .sidebar-nav-item .nav-icon { font-size: 18px; width: 24px; text-align: center; }
+    .sidebar-divider {
+      height: 1px;
+      background: var(--c-divider);
+      margin: var(--sp-sm) var(--sp-md);
+    }
+    .sidebar-stats {
+      padding: var(--sp-md) var(--sp-lg);
+    }
+    .sidebar-stats-title {
+      font-size: var(--fs-caption);
+      font-weight: 600;
+      color: var(--c-text-muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: var(--sp-sm);
+    }
+    .sidebar-stat-item {
+      margin-bottom: var(--sp-sm);
+    }
+    .sidebar-stat-item .stat-label {
+      font-size: 11px;
+      color: var(--c-text-muted);
+    }
+    .sidebar-stat-item .stat-value {
+      font-size: var(--fs-h3);
+      font-weight: 700;
+      color: var(--c-text-primary);
+    }
+
+    /* ---- Main Content ---- */
+    .main-content {
+      flex: 1;
+      padding-top: var(--header-height);
+      overflow-y: auto;
+      height: 100vh;
+    }
+    .main-inner {
+      padding: var(--sp-lg);
+      max-width: 1400px;
+    }
+
+    /* ============================================================
+       FILTER BAR
+       ============================================================ */
+    .filter-bar {
+      display: flex;
+      gap: var(--sp-sm);
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--c-surface);
+      padding: var(--sp-md);
+      border-radius: var(--r-lg);
+      box-shadow: var(--elevation-1);
+      margin-bottom: var(--sp-md);
+    }
+    .filter-bar label {
+      color: var(--c-text-muted);
+      font-size: var(--fs-caption);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .filter-bar select,
+    .filter-bar input[type="date"] {
+      padding: 6px 10px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--c-border);
+      background: var(--c-surface);
+      color: var(--c-text-primary);
+      font-size: var(--fs-caption);
+      font-family: var(--font-family);
+    }
+    .filter-bar select:focus,
+    .filter-bar input:focus {
+      outline: 2px solid var(--c-primary);
+      outline-offset: 1px;
+    }
+    .filter-btn {
+      padding: 6px 16px;
+      border-radius: var(--r-sm);
+      border: none;
+      background: var(--c-primary);
+      color: #fff;
+      font-size: var(--fs-caption);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .filter-btn:hover { background: var(--c-primary-600); }
+    .filter-btn-secondary {
+      padding: 6px 16px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--c-border);
+      background: var(--c-surface);
+      color: var(--c-text-primary);
+      font-size: var(--fs-caption);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .filter-btn-secondary:hover { background: var(--c-page-bg); }
+
+    /* ============================================================
+       SUMMARY CARDS — 4 columns with gradient backgrounds
+       ============================================================ */
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-md);
+      margin-bottom: var(--sp-md);
+    }
+    .summary-card {
+      border-radius: var(--r-lg);
+      padding: var(--sp-md);
+      box-shadow: var(--elevation-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .summary-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,.08);
+      pointer-events: none;
+    }
+    .summary-card-hk     { background: linear-gradient(135deg, var(--c-card-hk-from), var(--c-card-hk-to)); }
+    .summary-card-gangdao { background: linear-gradient(135deg, var(--c-card-gangdao-from), var(--c-card-gangdao-to)); }
+    .summary-card-jiulong { background: linear-gradient(135deg, var(--c-card-jiulong-from), var(--c-card-jiulong-to)); }
+    .summary-card-xinjie { background: linear-gradient(135deg, var(--c-card-xinjie-from), var(--c-card-xinjie-to)); }
+    .summary-card .card-title {
+      font-size: var(--fs-caption);
+      font-weight: 500;
+      opacity: .85;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .summary-card .card-ring {
+      width: 110px; height: 110px;
+      position: relative;
+      z-index: 1;
+    }
+    .summary-card .card-details {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      font-size: var(--fs-caption);
+      opacity: .85;
+    }
+    .summary-card .card-details .yoy {
+      margin-top: 4px;
+      font-size: 11px;
+      opacity: .7;
+    }
+
+    /* ============================================================
+       CHART ROW (70/30 split) & TOP ROW (35/65 split)
+       ============================================================ */
+    .chart-row {
+      display: flex;
+      gap: var(--sp-md);
+      margin-bottom: var(--sp-md);
+    }
+    .chart-row-70 { flex: 7; min-width: 0; }
+    .chart-row-30 { flex: 3; min-width: 0; }
+    .chart-row-65 { flex: 65; min-width: 0; }
+    .chart-row-35 { flex: 35; min-width: 0; }
+
+    .chart-card {
+      background: var(--c-surface);
+      padding: var(--sp-md);
+      border-radius: var(--r-lg);
+      box-shadow: var(--elevation-1);
+      margin-bottom: var(--sp-md);
+    }
+    .chart-card h3 {
+      font-size: var(--fs-h3);
+      font-weight: 600;
+      margin-bottom: var(--sp-sm);
+      color: var(--c-text-primary);
+    }
+
+    .chart-card-full {
+      background: var(--c-surface);
+      padding: var(--sp-md);
+      border-radius: var(--r-lg);
+      box-shadow: var(--elevation-1);
+      margin-bottom: var(--sp-md);
+    }
+    .chart-card-full h3 {
+      font-size: var(--fs-h3);
+      font-weight: 600;
+      margin-bottom: var(--sp-sm);
+      color: var(--c-text-primary);
+    }
+
+    /* ============================================================
+       TABLES
+       ============================================================ */
+    .table-card {
+      background: var(--c-surface);
+      padding: var(--sp-md);
+      border-radius: var(--r-lg);
+      box-shadow: var(--elevation-1);
+      margin-bottom: var(--sp-md);
+      overflow-x: auto;
+    }
+    .table-card h3 {
+      font-size: var(--fs-h3);
+      font-weight: 600;
+      margin-bottom: var(--sp-sm);
+      color: var(--c-text-primary);
+    }
+    .dt {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-caption);
+    }
+    .dt th, .dt td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--c-divider);
+    }
+    .dt th {
+      background: #F9FAFB;
+      color: var(--c-text-muted);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+    .dt th:hover { background: var(--c-divider); }
+    .dt th .sa {
+      font-size: 10px;
+      margin-left: 4px;
+      opacity: .5;
+    }
+    .dt th.sorted .sa {
+      opacity: 1;
+      color: var(--c-primary);
+    }
+    .dt tr:hover td { background: #F9FAFB; }
+    .dt .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .ct {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-caption);
+    }
+    .ct th, .ct td {
+      padding: 6px 8px;
+      text-align: center;
+      border: 1px solid var(--c-divider);
+    }
+    .ct th {
+      background: #F9FAFB;
+      color: var(--c-text-muted);
+      font-weight: 600;
+    }
+    .ct td:first-child {
+      text-align: left;
+      font-weight: 500;
+    }
+    .ct td.zero { color: var(--c-text-muted); opacity: .6; }
+
+    /* Pagination */
+    .pg {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: var(--fs-caption);
+      color: var(--c-text-muted);
+    }
+    .pg button {
+      padding: 4px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--c-border);
+      background: var(--c-surface);
+      color: var(--c-text-primary);
+      cursor: pointer;
+      font-size: var(--fs-caption);
+      font-family: var(--font-family);
+    }
+    .pg button:hover { background: var(--c-page-bg); }
+    .pg button:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* Rate color classes */
+    .rate-high { color: var(--c-danger) !important; font-weight: 600; }
+    .rate-warn { color: var(--c-warning) !important; font-weight: 600; }
+    .rate-ok   { color: var(--c-success) !important; font-weight: 600; }
+
+    /* Loading */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: var(--c-text-muted);
+    }
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid var(--c-divider);
+      border-top-color: var(--c-primary);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin-right: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      border-radius: var(--r-md);
+      font-size: var(--fs-caption);
+      z-index: 9999;
+      animation: slideIn .3s ease;
+      box-shadow: var(--elevation-3);
+    }
+    .toast-ok { background: #D1FAE5; color: #065F46; border: 1px solid #10B981; }
+    .toast-err { background: #FEE2E2; color: #991B1B; border: 1px solid #EF4444; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ============================================================
+       IMPORT DIALOG
+       ============================================================ */
+    .dialog-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.4);
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+    }
+    .dialog-overlay.show { display: flex; }
+    .dialog-box {
+      background: var(--c-surface);
+      border-radius: var(--r-lg);
+      padding: var(--sp-lg);
+      max-width: 500px;
+      width: 90%;
+      box-shadow: var(--elevation-3);
+    }
+    .dialog-box h3 {
+      font-size: var(--fs-h3);
+      font-weight: 600;
+      margin-bottom: var(--sp-md);
+    }
+    .dialog-box p {
+      color: var(--c-text-muted);
+      font-size: var(--fs-caption);
+      margin-bottom: var(--sp-md);
+    }
+    .dialog-box input[type="file"] {
+      font-size: var(--fs-caption);
+      font-family: var(--font-family);
+    }
+    .dialog-box label {
+      display: block;
+      color: var(--c-text-muted);
+      font-size: var(--fs-caption);
+      margin-bottom: 4px;
+    }
+    .dialog-box .file-section { margin-bottom: var(--sp-sm); }
+    .dialog-box .dialog-actions {
+      display: flex;
+      gap: var(--sp-sm);
+      justify-content: flex-end;
+      margin-top: var(--sp-md);
+    }
+
+    /* ============================================================
+       DRILL DOWN BREADCRUMB
+       ============================================================ */
+    .drill-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-sm);
+      margin-bottom: var(--sp-sm);
+      font-size: var(--fs-caption);
+      flex-wrap: wrap;
+    }
+    .drill-breadcrumb span {
+      color: var(--c-text-muted);
+    }
+    .drill-breadcrumb button {
+      background: none;
+      border: none;
+      color: var(--c-primary);
+      cursor: pointer;
+      font-size: var(--fs-caption);
+      font-weight: 500;
+      font-family: var(--font-family);
+    }
+    .drill-breadcrumb button:hover { text-decoration: underline; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 900px) {
+      .sidebar {
+        width: 60px;
+        min-width: 60px;
+      }
+      .sidebar-nav-item { justify-content: center; padding: 10px; }
+      .sidebar-nav-item .nav-label { display: none; }
+      .sidebar-stats { display: none; }
+      .summary-cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .sidebar { display: none; }
+      .summary-cards { grid-template-columns: 1fr; }
+      .chart-row { flex-direction: column; }
+      .filter-bar { flex-direction: column; align-items: flex-start; }
+    }
+
+    footer {
+      margin-top: var(--sp-lg);
+      color: var(--c-text-muted);
+      font-size: var(--fs-caption);
+      text-align: center;
+      padding-bottom: var(--sp-lg);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     APP LAYOUT
+     ============================================================ -->
+<div class="app-layout">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <div class="header-logo">🏥</div>
+      <h1>医院病床使用率报告</h1>
+    </div>
+    <div class="header-right">
+      <span class="data-badge" id="dataBadge">内嵌数据</span>
+      <button class="hdr-btn" title="刷新" onclick="renderCurrentPage()">🔄</button>
+      <button class="import-btn" onclick="showImportDialog()">📥 导入数据</button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+      <button class="sidebar-nav-item active" data-sb-tab="today" onclick="switchSidebarTab('today')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">今日信息</span>
+      </button>
+      <button class="sidebar-nav-item" data-sb-tab="mtd" onclick="switchSidebarTab('mtd')">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">历史信息</span>
+      </button>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-stats" id="sidebarStats">
+      <div class="sidebar-stats-title" id="sidebarStatsTitle">今日概况统计</div>
+      <div id="sidebarStatsContent">
+        <div class="sidebar-stat-item">
+          <div class="stat-label">总病房数</div>
+          <div class="stat-value" id="ssTotalBeds">—</div>
+        </div>
+        <div class="sidebar-stat-item">
+          <div class="stat-label">空闲病房数</div>
+          <div class="stat-value" id="ssAvailableBeds">—</div>
+        </div>
+        <div class="sidebar-stat-item">
+          <div class="stat-label">使用率</div>
+          <div class="stat-value" id="ssOccupancyRate">—</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="main-inner">
+      <!-- FilterBar -->
+      <div class="filter-bar" id="filterBar">
+        <label>区域</label>
+        <select id="regionSelect" onchange="onRegionChange()"><option value="">全部区域</option></select>
+        <label>医院</label>
+        <select id="hospitalSelect" onchange="onHospitalChange()"><option value="">全部医院</option></select>
+        <label>科室</label>
+        <select id="deptSelect"><option value="">全部科室</option></select>
+        <span id="dateFilters" style="display:none">
+          <label>开始</label>
+          <input type="date" id="startDate" value="2023-12-01" />
+          <label>结束</label>
+          <input type="date" id="endDate" value="2023-12-30" />
+        </span>
+        <button class="filter-btn" onclick="onFilterChange()">🔍 查询</button>
+        <button class="filter-btn-secondary" onclick="resetFilters()">↺ 重置</button>
+      </div>
+
+      <!-- Today Page -->
+      <div id="todayPage">
+        <!-- SummaryCards -->
+        <div class="summary-cards" id="summaryCards"></div>
+        <!-- ChartRow 70/30 -->
+        <div class="chart-row">
+          <div class="chart-card chart-row-70">
+            <h3 id="todayBarTitle">医院使用率柱状图</h3>
+            <div id="todayBarChart" style="height:340px"></div>
+          </div>
+          <div class="chart-card chart-row-30">
+            <h3>区域使用率分布</h3>
+            <div id="regionDonutChart" style="height:340px"></div>
+          </div>
+        </div>
+        <!-- CrossTable -->
+        <div class="table-card">
+          <h3 id="crossTableTitle">科室交叉表（空床数）</h3>
+          <div id="crossTableContainer"></div>
+        </div>
+      </div>
+
+      <!-- MTD Page -->
+      <div id="mtdPage" style="display:none">
+        <!-- TopRow 35/65 -->
+        <div class="chart-row">
+          <div class="chart-card chart-row-35">
+            <h3>区域使用率(可下钻)</h3>
+            <div class="drill-breadcrumb" id="drillBreadcrumb"></div>
+            <div id="drillDownChart" style="height:360px"></div>
+          </div>
+          <div class="chart-card chart-row-65">
+            <h3>区域使用率趋势</h3>
+            <div id="regionTrendChart" style="height:360px"></div>
+          </div>
+        </div>
+        <!-- HospitalTrendChart -->
+        <div class="chart-card-full">
+          <h3 id="hospitalTrendTitle">医院使用率趋势</h3>
+          <div id="hospitalTrendChart" style="height:360px"></div>
+        </div>
+        <!-- DepartmentTable -->
+        <div class="table-card">
+          <h3>科室每日数据表</h3>
+          <div id="deptTableContainer"></div>
+        </div>
+      </div>
+
+      <footer>医院病床使用率报告 — 数据来源: 内嵌 / 手动导入</footer>
+    </div>
+  </main>
+</div>
+
+<!-- ============================================================
+     IMPORT DIALOG
+     ============================================================ -->
+<div class="dialog-overlay" id="importDialog">
+  <div class="dialog-box">
+    <h3>📥 导入数据</h3>
+    <p>选择JSON数据文件以更新报表数据。支持导入 today.json、mtd_summary.json、departments_table.json</p>
+    <div class="file-section">
+      <label>1. 今日数据 (today.json)</label>
+      <input type="file" id="importToday" accept=".json" />
+    </div>
+    <div class="file-section">
+      <label>2. 月度汇总 (mtd_summary.json)</label>
+      <input type="file" id="importMtd" accept=".json" />
+    </div>
+    <div class="file-section">
+      <label>3. 科室数据 (departments_table.json)</label>
+      <input type="file" id="importDept" accept=".json" />
+    </div>
+    <div class="dialog-actions">
+      <button class="filter-btn-secondary" onclick="closeImportDialog()">取消</button>
+      <button class="filter-btn" onclick="doImport()">导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- Data files loaded via script tags (work with file:// protocol) -->
+<script src="data/today.js"></script>
+<script src="data/mtd.js"></script>
+<script src="data/dept.js"></script>
+
+<script>
+// ============================================================
+// EMBEDDED FALLBACK DATA
+// ============================================================
+var APP = APP || {};
+
+APP.TODAY = (typeof TODAY_DATA !== 'undefined') ? TODAY_DATA : {
+  "timestamp":"2026-06-13T20:00:00+08:00",
+  "summary":{"region":{"region_id":"hk","region_name":"香港","total_beds":149546,"available_beds":4208,"occupied_beds":145338,"occupancy_rate":97.19},"subregions":[
+    {"subregion_id":"sr_gangdao","subregion_name":"港岛","total_beds":46282,"available_beds":1124,"occupied_beds":45158,"occupancy_rate":97.57},
+    {"subregion_id":"sr_jiulong","subregion_name":"九龙","total_beds":56634,"available_beds":1480,"occupied_beds":55154,"occupancy_rate":97.39},
+    {"subregion_id":"sr_xinjie","subregion_name":"新界","total_beds":46630,"available_beds":1604,"occupied_beds":45026,"occupancy_rate":96.56}
+  ]},
+  "hospitals":[
+    {"hospital_id":"hosp_qmh","hospital_name":"玛丽医院","subregion_id":"sr_gangdao","total_beds":18000,"available_beds":420,"occupied_beds":17580,"occupancy_rate":97.67},
+    {"hospital_id":"hosp_pyn","hospital_name":"东区尤德夫人那打素医院","subregion_id":"sr_gangdao","total_beds":14000,"available_beds":350,"occupied_beds":13650,"occupancy_rate":97.50},
+    {"hospital_id":"hosp_ruttonjee","hospital_name":"律敦治医院","subregion_id":"sr_gangdao","total_beds":8282,"available_beds":204,"occupied_beds":8078,"occupancy_rate":97.54},
+    {"hospital_id":"hosp_gh","hospital_name":"葛量洪医院","subregion_id":"sr_gangdao","total_beds":6000,"available_beds":150,"occupied_beds":5850,"occupancy_rate":97.50},
+    {"hospital_id":"hosp_qeh","hospital_name":"伊丽莎白医院","subregion_id":"sr_jiulong","total_beds":18000,"available_beds":450,"occupied_beds":17550,"occupancy_rate":97.50},
+    {"hospital_id":"hosp_uch","hospital_name":"基督教联合医院","subregion_id":"sr_jiulong","total_beds":12000,"available_beds":320,"occupied_beds":11680,"occupancy_rate":97.33},
+    {"hospital_id":"hosp_kwh","hospital_name":"广华医院","subregion_id":"sr_jiulong","total_beds":9634,"available_beds":260,"occupied_beds":9374,"occupancy_rate":97.30},
+    {"hospital_id":"hosp_kh","hospital_name":"九龙医院","subregion_id":"sr_jiulong","total_beds":8000,"available_beds":200,"occupied_beds":7800,"occupancy_rate":97.50},
+    {"hospital_id":"hosp_pmh","hospital_name":"玛嘉烈医院","subregion_id":"sr_jiulong","total_beds":9000,"available_beds":250,"occupied_beds":8750,"occupancy_rate":97.22},
+    {"hospital_id":"hosp_pwh","hospital_name":"威尔斯亲王医院","subregion_id":"sr_xinjie","total_beds":16000,"available_beds":550,"occupied_beds":15450,"occupancy_rate":96.56},
+    {"hospital_id":"hosp_tmh","hospital_name":"屯门医院","subregion_id":"sr_xinjie","total_beds":14000,"available_beds":500,"occupied_beds":13500,"occupancy_rate":96.43},
+    {"hospital_id":"hosp_tph","hospital_name":"大埔那打素医院","subregion_id":"sr_xinjie","total_beds":7000,"available_beds":200,"occupied_beds":6800,"occupancy_rate":97.14},
+    {"hospital_id":"hosp_ndh","hospital_name":"北区医院","subregion_id":"sr_xinjie","total_beds":9630,"available_beds":354,"occupied_beds":9276,"occupancy_rate":96.32}
+  ],
+  "hospital_departments":[
+    {"hospital_id":"hosp_qmh","hospital_name":"玛丽医院","departments":[
+      {"department_name":"儿科","total_beds":1440,"available_beds":0,"occupied_beds":1440,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":5400,"available_beds":250,"occupied_beds":5150,"occupancy_rate":95.37},
+      {"department_name":"外科","total_beds":2700,"available_beds":70,"occupied_beds":2630,"occupancy_rate":97.41},
+      {"department_name":"妇产科","total_beds":1260,"available_beds":0,"occupied_beds":1260,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":1440,"available_beds":0,"occupied_beds":1440,"occupancy_rate":100.0},
+      {"department_name":"心胸外科","total_beds":720,"available_beds":0,"occupied_beds":720,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":360,"available_beds":0,"occupied_beds":360,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":180,"available_beds":0,"occupied_beds":180,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":180,"available_beds":0,"occupied_beds":180,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":540,"available_beds":0,"occupied_beds":540,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":1080,"available_beds":100,"occupied_beds":980,"occupancy_rate":90.74},
+      {"department_name":"老年科","total_beds":900,"available_beds":0,"occupied_beds":900,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":180,"available_beds":0,"occupied_beds":180,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":540,"available_beds":0,"occupied_beds":540,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":1080,"available_beds":0,"occupied_beds":1080,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_pyn","hospital_name":"东区尤德夫人那打素医院","departments":[
+      {"department_name":"儿科","total_beds":1120,"available_beds":70,"occupied_beds":1050,"occupancy_rate":93.75},
+      {"department_name":"内科","total_beds":4200,"available_beds":180,"occupied_beds":4020,"occupancy_rate":95.71},
+      {"department_name":"外科","total_beds":2100,"available_beds":0,"occupied_beds":2100,"occupancy_rate":100.0},
+      {"department_name":"妇产科","total_beds":980,"available_beds":0,"occupied_beds":980,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":1120,"available_beds":100,"occupied_beds":1020,"occupancy_rate":91.07},
+      {"department_name":"心胸外科","total_beds":560,"available_beds":0,"occupied_beds":560,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":280,"available_beds":0,"occupied_beds":280,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":140,"available_beds":0,"occupied_beds":140,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":140,"available_beds":0,"occupied_beds":140,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":420,"available_beds":0,"occupied_beds":420,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":840,"available_beds":0,"occupied_beds":840,"occupancy_rate":100.0},
+      {"department_name":"老年科","total_beds":700,"available_beds":0,"occupied_beds":700,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":140,"available_beds":0,"occupied_beds":140,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":420,"available_beds":0,"occupied_beds":420,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":840,"available_beds":0,"occupied_beds":840,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_gh","hospital_name":"葛量洪医院","departments":[
+      {"department_name":"儿科","total_beds":480,"available_beds":0,"occupied_beds":480,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":1800,"available_beds":80,"occupied_beds":1720,"occupancy_rate":95.56},
+      {"department_name":"外科","total_beds":900,"available_beds":0,"occupied_beds":900,"occupancy_rate":100.0},
+      {"department_name":"妇产科","total_beds":420,"available_beds":0,"occupied_beds":420,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":480,"available_beds":30,"occupied_beds":450,"occupancy_rate":93.75},
+      {"department_name":"心胸外科","total_beds":240,"available_beds":0,"occupied_beds":240,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":120,"available_beds":0,"occupied_beds":120,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":60,"available_beds":0,"occupied_beds":60,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":60,"available_beds":0,"occupied_beds":60,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":180,"available_beds":0,"occupied_beds":180,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":360,"available_beds":40,"occupied_beds":320,"occupancy_rate":88.89},
+      {"department_name":"老年科","total_beds":300,"available_beds":0,"occupied_beds":300,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":60,"available_beds":0,"occupied_beds":60,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":180,"available_beds":0,"occupied_beds":180,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":360,"available_beds":0,"occupied_beds":360,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_ruttonjee","hospital_name":"律敦治医院","departments":[
+      {"department_name":"儿科","total_beds":663,"available_beds":0,"occupied_beds":663,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":2485,"available_beds":120,"occupied_beds":2365,"occupancy_rate":95.17},
+      {"department_name":"外科","total_beds":1242,"available_beds":0,"occupied_beds":1242,"occupancy_rate":100.0},
+      {"department_name":"妇产科","total_beds":580,"available_beds":0,"occupied_beds":580,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":663,"available_beds":0,"occupied_beds":663,"occupancy_rate":100.0},
+      {"department_name":"心胸外科","total_beds":331,"available_beds":0,"occupied_beds":331,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":166,"available_beds":0,"occupied_beds":166,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":83,"available_beds":0,"occupied_beds":83,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":83,"available_beds":0,"occupied_beds":83,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":249,"available_beds":0,"occupied_beds":249,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":497,"available_beds":0,"occupied_beds":497,"occupancy_rate":100.0},
+      {"department_name":"老年科","total_beds":414,"available_beds":0,"occupied_beds":414,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":83,"available_beds":0,"occupied_beds":83,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":249,"available_beds":0,"occupied_beds":249,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":497,"available_beds":84,"occupied_beds":413,"occupancy_rate":83.10}
+    ]},
+    {"hospital_id":"hosp_qeh","hospital_name":"伊丽莎白医院","departments":[
+      {"department_name":"儿科","total_beds":1440,"available_beds":0,"occupied_beds":1440,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":5400,"available_beds":280,"occupied_beds":5120,"occupancy_rate":94.81},
+      {"department_name":"外科","total_beds":2700,"available_beds":100,"occupied_beds":2600,"occupancy_rate":96.30},
+      {"department_name":"妇产科","total_beds":1260,"available_beds":0,"occupied_beds":1260,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":1440,"available_beds":0,"occupied_beds":1440,"occupancy_rate":100.0},
+      {"department_name":"心胸外科","total_beds":720,"available_beds":0,"occupied_beds":720,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":360,"available_beds":0,"occupied_beds":360,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":180,"available_beds":0,"occupied_beds":180,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":180,"available_beds":0,"occupied_beds":180,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":540,"available_beds":0,"occupied_beds":540,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":1080,"available_beds":70,"occupied_beds":1010,"occupancy_rate":93.52},
+      {"department_name":"老年科","total_beds":900,"available_beds":0,"occupied_beds":900,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":180,"available_beds":0,"occupied_beds":180,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":540,"available_beds":0,"occupied_beds":540,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":1080,"available_beds":0,"occupied_beds":1080,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_uch","hospital_name":"基督教联合医院","departments":[
+      {"department_name":"儿科","total_beds":960,"available_beds":50,"occupied_beds":910,"occupancy_rate":94.79},
+      {"department_name":"内科","total_beds":3600,"available_beds":180,"occupied_beds":3420,"occupancy_rate":95.0},
+      {"department_name":"外科","total_beds":1800,"available_beds":0,"occupied_beds":1800,"occupancy_rate":100.0},
+      {"department_name":"妇产科","total_beds":840,"available_beds":90,"occupied_beds":750,"occupancy_rate":89.29},
+      {"department_name":"康复科","total_beds":960,"available_beds":0,"occupied_beds":960,"occupancy_rate":100.0},
+      {"department_name":"心胸外科","total_beds":480,"available_beds":0,"occupied_beds":480,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":240,"available_beds":0,"occupied_beds":240,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":120,"available_beds":0,"occupied_beds":120,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":120,"available_beds":0,"occupied_beds":120,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":360,"available_beds":0,"occupied_beds":360,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":720,"available_beds":0,"occupied_beds":720,"occupancy_rate":100.0},
+      {"department_name":"老年科","total_beds":600,"available_beds":0,"occupied_beds":600,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":120,"available_beds":0,"occupied_beds":120,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":360,"available_beds":0,"occupied_beds":360,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":720,"available_beds":0,"occupied_beds":720,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_kwh","hospital_name":"广华医院","departments":[
+      {"department_name":"儿科","total_beds":771,"available_beds":0,"occupied_beds":771,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":2891,"available_beds":150,"occupied_beds":2741,"occupancy_rate":94.81},
+      {"department_name":"外科","total_beds":1445,"available_beds":0,"occupied_beds":1445,"occupancy_rate":100.0},
+      {"department_name":"妇产科","total_beds":674,"available_beds":0,"occupied_beds":674,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":771,"available_beds":0,"occupied_beds":771,"occupancy_rate":100.0},
+      {"department_name":"心胸外科","total_beds":385,"available_beds":0,"occupied_beds":385,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":193,"available_beds":0,"occupied_beds":193,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":96,"available_beds":0,"occupied_beds":96,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":96,"available_beds":0,"occupied_beds":96,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":289,"available_beds":0,"occupied_beds":289,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":578,"available_beds":0,"occupied_beds":578,"occupancy_rate":100.0},
+      {"department_name":"老年科","total_beds":482,"available_beds":0,"occupied_beds":482,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":96,"available_beds":0,"occupied_beds":96,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":289,"available_beds":0,"occupied_beds":289,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":578,"available_beds":110,"occupied_beds":468,"occupancy_rate":80.97}
+    ]},
+    {"hospital_id":"hosp_kh","hospital_name":"九龙医院","departments":[
+      {"department_name":"儿科","total_beds":640,"available_beds":0,"occupied_beds":640,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":2400,"available_beds":110,"occupied_beds":2290,"occupancy_rate":95.42},
+      {"department_name":"外科","total_beds":1200,"available_beds":0,"occupied_beds":1200,"occupancy_rate":100.0},
+      {"department_name":"妇产科","total_beds":560,"available_beds":0,"occupied_beds":560,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":640,"available_beds":40,"occupied_beds":600,"occupancy_rate":93.75},
+      {"department_name":"心胸外科","total_beds":320,"available_beds":0,"occupied_beds":320,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":160,"available_beds":0,"occupied_beds":160,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":80,"available_beds":0,"occupied_beds":80,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":80,"available_beds":0,"occupied_beds":80,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":240,"available_beds":0,"occupied_beds":240,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":480,"available_beds":50,"occupied_beds":430,"occupancy_rate":89.58},
+      {"department_name":"老年科","total_beds":400,"available_beds":0,"occupied_beds":400,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":80,"available_beds":0,"occupied_beds":80,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":240,"available_beds":0,"occupied_beds":240,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":480,"available_beds":0,"occupied_beds":480,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_pmh","hospital_name":"玛嘉烈医院","departments":[
+      {"department_name":"儿科","total_beds":720,"available_beds":0,"occupied_beds":720,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":2700,"available_beds":130,"occupied_beds":2570,"occupancy_rate":95.19},
+      {"department_name":"外科","total_beds":1350,"available_beds":40,"occupied_beds":1310,"occupancy_rate":97.04},
+      {"department_name":"妇产科","total_beds":630,"available_beds":0,"occupied_beds":630,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":720,"available_beds":30,"occupied_beds":690,"occupancy_rate":95.83},
+      {"department_name":"心胸外科","total_beds":360,"available_beds":0,"occupied_beds":360,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":180,"available_beds":0,"occupied_beds":180,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":90,"available_beds":0,"occupied_beds":90,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":90,"available_beds":0,"occupied_beds":90,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":270,"available_beds":0,"occupied_beds":270,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":540,"available_beds":50,"occupied_beds":490,"occupancy_rate":90.74},
+      {"department_name":"老年科","total_beds":450,"available_beds":0,"occupied_beds":450,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":90,"available_beds":0,"occupied_beds":90,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":270,"available_beds":0,"occupied_beds":270,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":540,"available_beds":0,"occupied_beds":540,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_pwh","hospital_name":"威尔斯亲王医院","departments":[
+      {"department_name":"儿科","total_beds":1280,"available_beds":0,"occupied_beds":1280,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":4800,"available_beds":300,"occupied_beds":4500,"occupancy_rate":93.75},
+      {"department_name":"外科","total_beds":2400,"available_beds":150,"occupied_beds":2250,"occupancy_rate":93.75},
+      {"department_name":"妇产科","total_beds":1120,"available_beds":0,"occupied_beds":1120,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":1280,"available_beds":0,"occupied_beds":1280,"occupancy_rate":100.0},
+      {"department_name":"心胸外科","total_beds":640,"available_beds":0,"occupied_beds":640,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":320,"available_beds":0,"occupied_beds":320,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":160,"available_beds":0,"occupied_beds":160,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":160,"available_beds":0,"occupied_beds":160,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":480,"available_beds":0,"occupied_beds":480,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":960,"available_beds":100,"occupied_beds":860,"occupancy_rate":89.58},
+      {"department_name":"老年科","total_beds":800,"available_beds":0,"occupied_beds":800,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":160,"available_beds":0,"occupied_beds":160,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":480,"available_beds":0,"occupied_beds":480,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":960,"available_beds":0,"occupied_beds":960,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_tmh","hospital_name":"屯门医院","departments":[
+      {"department_name":"儿科","total_beds":1120,"available_beds":0,"occupied_beds":1120,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":4200,"available_beds":280,"occupied_beds":3920,"occupancy_rate":93.33},
+      {"department_name":"外科","total_beds":2100,"available_beds":0,"occupied_beds":2100,"occupancy_rate":100.0},
+      {"department_name":"妇产科","total_beds":980,"available_beds":0,"occupied_beds":980,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":1120,"available_beds":130,"occupied_beds":990,"occupancy_rate":88.39},
+      {"department_name":"心胸外科","total_beds":560,"available_beds":0,"occupied_beds":560,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":280,"available_beds":0,"occupied_beds":280,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":140,"available_beds":0,"occupied_beds":140,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":140,"available_beds":0,"occupied_beds":140,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":420,"available_beds":0,"occupied_beds":420,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":840,"available_beds":0,"occupied_beds":840,"occupancy_rate":100.0},
+      {"department_name":"老年科","total_beds":700,"available_beds":90,"occupied_beds":610,"occupancy_rate":87.14},
+      {"department_name":"耳鼻喉科","total_beds":140,"available_beds":0,"occupied_beds":140,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":420,"available_beds":0,"occupied_beds":420,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":840,"available_beds":0,"occupied_beds":840,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_tph","hospital_name":"大埔那打素医院","departments":[
+      {"department_name":"儿科","total_beds":560,"available_beds":0,"occupied_beds":560,"occupancy_rate":100.0},
+      {"department_name":"内科","total_beds":2100,"available_beds":100,"occupied_beds":2000,"occupancy_rate":95.24},
+      {"department_name":"外科","total_beds":1050,"available_beds":0,"occupied_beds":1050,"occupancy_rate":100.0},
+      {"department_name":"妇产科","total_beds":490,"available_beds":0,"occupied_beds":490,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":560,"available_beds":50,"occupied_beds":510,"occupancy_rate":91.07},
+      {"department_name":"心胸外科","total_beds":280,"available_beds":0,"occupied_beds":280,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":140,"available_beds":0,"occupied_beds":140,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":70,"available_beds":0,"occupied_beds":70,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":70,"available_beds":0,"occupied_beds":70,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":210,"available_beds":0,"occupied_beds":210,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":420,"available_beds":50,"occupied_beds":370,"occupancy_rate":88.10},
+      {"department_name":"老年科","total_beds":350,"available_beds":0,"occupied_beds":350,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":70,"available_beds":0,"occupied_beds":70,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":210,"available_beds":0,"occupied_beds":210,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":420,"available_beds":0,"occupied_beds":420,"occupancy_rate":100.0}
+    ]},
+    {"hospital_id":"hosp_ndh","hospital_name":"北区医院","departments":[
+      {"department_name":"儿科","total_beds":771,"available_beds":154,"occupied_beds":617,"occupancy_rate":80.03},
+      {"department_name":"内科","total_beds":2889,"available_beds":200,"occupied_beds":2689,"occupancy_rate":93.08},
+      {"department_name":"外科","total_beds":1445,"available_beds":0,"occupied_beds":1445,"occupancy_rate":100.0},
+      {"department_name":"妇产科","total_beds":674,"available_beds":0,"occupied_beds":674,"occupancy_rate":100.0},
+      {"department_name":"康复科","total_beds":771,"available_beds":0,"occupied_beds":771,"occupancy_rate":100.0},
+      {"department_name":"心胸外科","total_beds":385,"available_beds":0,"occupied_beds":385,"occupancy_rate":100.0},
+      {"department_name":"泌尿科","total_beds":193,"available_beds":0,"occupied_beds":193,"occupancy_rate":100.0},
+      {"department_name":"皮肤科","total_beds":96,"available_beds":0,"occupied_beds":96,"occupancy_rate":100.0},
+      {"department_name":"眼科","total_beds":96,"available_beds":0,"occupied_beds":96,"occupancy_rate":100.0},
+      {"department_name":"神经外科","total_beds":289,"available_beds":0,"occupied_beds":289,"occupancy_rate":100.0},
+      {"department_name":"精神科","total_beds":578,"available_beds":0,"occupied_beds":578,"occupancy_rate":100.0},
+      {"department_name":"老年科","total_beds":482,"available_beds":0,"occupied_beds":482,"occupancy_rate":100.0},
+      {"department_name":"耳鼻喉科","total_beds":96,"available_beds":0,"occupied_beds":96,"occupancy_rate":100.0},
+      {"department_name":"重症监护科","total_beds":289,"available_beds":0,"occupied_beds":289,"occupancy_rate":100.0},
+      {"department_name":"骨科","total_beds":578,"available_beds":0,"occupied_beds":578,"occupancy_rate":100.0}
+    ]}
+  ]
+};
+
+APP.MTD = (typeof MTD_DATA !== 'undefined') ? MTD_DATA : null;
+APP.DEPT = (typeof DEPT_DATA !== 'undefined') ? DEPT_DATA : null;
+
+// ============================================================
+// HIERARCHY
+// ============================================================
+APP.HIERARCHY = {
+  regions: [{ region_id:'hk', region_name:'香港', subregions: [
+    { subregion_id:'sr_gangdao', subregion_name:'港岛', hospitals: [
+      {hospital_id:'hosp_qmh', hospital_name:'玛丽医院'},
+      {hospital_id:'hosp_pyn', hospital_name:'东区尤德夫人那打素医院'},
+      {hospital_id:'hosp_ruttonjee', hospital_name:'律敦治医院'},
+      {hospital_id:'hosp_gh', hospital_name:'葛量洪医院'}
+    ]},
+    { subregion_id:'sr_jiulong', subregion_name:'九龙', hospitals: [
+      {hospital_id:'hosp_qeh', hospital_name:'伊丽莎白医院'},
+      {hospital_id:'hosp_uch', hospital_name:'基督教联合医院'},
+      {hospital_id:'hosp_kwh', hospital_name:'广华医院'},
+      {hospital_id:'hosp_kh', hospital_name:'九龙医院'},
+      {hospital_id:'hosp_pmh', hospital_name:'玛嘉烈医院'}
+    ]},
+    { subregion_id:'sr_xinjie', subregion_name:'新界', hospitals: [
+      {hospital_id:'hosp_pwh', hospital_name:'威尔斯亲王医院'},
+      {hospital_id:'hosp_tmh', hospital_name:'屯门医院'},
+      {hospital_id:'hosp_tph', hospital_name:'大埔那打素医院'},
+      {hospital_id:'hosp_ndh', hospital_name:'北区医院'}
+    ]}
+  ]}],
+  departments: [
+    {department_id:'dept_1',department_name:'儿科'},{department_id:'dept_2',department_name:'内科'},
+    {department_id:'dept_3',department_name:'外科'},{department_id:'dept_4',department_name:'妇产科'},
+    {department_id:'dept_5',department_name:'康复科'},{department_id:'dept_6',department_name:'心胸外科'},
+    {department_id:'dept_7',department_name:'泌尿科'},{department_id:'dept_8',department_name:'皮肤科'},
+    {department_id:'dept_9',department_name:'眼科'},{department_id:'dept_10',department_name:'神经外科'},
+    {department_id:'dept_11',department_name:'精神科'},{department_id:'dept_12',department_name:'老年科'},
+    {department_id:'dept_13',department_name:'耳鼻喉科'},{department_id:'dept_14',department_name:'重症监护科'},
+    {department_id:'dept_15',department_name:'骨科'}
+  ]
+};
+
+// ============================================================
+// STATE
+// ============================================================
+APP.currentTab = 'today';
+APP.charts = {};
+APP.deptSort = {key:'date', dir:'desc'};
+APP.deptPage = 1;
+APP.DEPT_PAGE_SIZE = 30;
+APP.dataSource = 'embedded';
+APP.drillLevel = 'region'; // 'region' | 'hospital'
+APP.drillRegionId = null;
+
+// ============================================================
+// UTILITY
+// ============================================================
+function rc(r){return r>=97?'rate-high':r>=95?'rate-warn':'rate-ok'}
+function fn(n){return n!=null?n.toLocaleString():'—'}
+function dc(id){if(APP.charts[id]){APP.charts[id].dispose();delete APP.charts[id]}}
+function showToast(msg,type){
+  var t=document.createElement('div');t.className='toast toast-'+(type||'ok');t.textContent=msg;
+  document.body.appendChild(t);setTimeout(function(){t.remove()},3000);
+}
+
+function getHospitalsForRegion(regionId){
+  var hospitals=[];
+  APP.HIERARCHY.regions.forEach(function(r){
+    r.subregions.forEach(function(sr){
+      if(!regionId || regionId==='hk' || sr.subregion_id===regionId){
+        hospitals = hospitals.concat(sr.hospitals);
+      }
+    });
+  });
+  return hospitals;
+}
+
+function getDepartmentsForHospital(hospitalId){
+  var hd = (APP.TODAY.hospital_departments||[]).filter(function(d){return d.hospital_id===hospitalId});
+  if(hd.length>0) return hd[0].departments;
+  return APP.HIERARCHY.departments;
+}
+
+// ============================================================
+// SIDEBAR TAB SWITCHING
+// ============================================================
+function switchSidebarTab(tab){
+  APP.currentTab = tab;
+  document.querySelectorAll('.sidebar-nav-item').forEach(function(el){
+    el.classList.toggle('active', el.dataset.sbTab === tab);
+  });
+  document.getElementById('todayPage').style.display = tab==='today' ? '' : 'none';
+  document.getElementById('mtdPage').style.display = tab==='mtd' ? '' : 'none';
+  document.getElementById('dateFilters').style.display = tab==='mtd' ? '' : 'none';
+  updateSidebarStats();
+  renderCurrentPage();
+}
+
+function updateSidebarStats(){
+  var tab = APP.currentTab;
+  var titleEl = document.getElementById('sidebarStatsTitle');
+  var contentEl = document.getElementById('sidebarStatsContent');
+  if(tab === 'today'){
+    titleEl.textContent = '今日概况统计';
+    var data = APP.TODAY;
+    var summary = data.summary.region;
+    document.getElementById('ssTotalBeds').textContent = fn(summary.total_beds);
+    document.getElementById('ssAvailableBeds').textContent = fn(summary.available_beds);
+    document.getElementById('ssOccupancyRate').textContent = summary.occupancy_rate + '%';
+    document.getElementById('ssOccupancyRate').className = 'stat-value ' + rc(summary.occupancy_rate);
+  } else {
+    titleEl.textContent = '历史概况统计';
+    var mtd = APP.MTD;
+    if(mtd && mtd.series && mtd.series.length > 0){
+      var series = mtd.series;
+      var avgRate = series.reduce(function(s,d){return s+d.occupancy_rate},0)/series.length;
+      var maxRate = Math.max.apply(null, series.map(function(d){return d.occupancy_rate}));
+      var minRate = Math.min.apply(null, series.map(function(d){return d.occupancy_rate}));
+      var avgBeds = Math.round(series.reduce(function(s,d){return s+(d.available_beds||0)},0)/series.length);
+      contentEl.innerHTML =
+        '<div class="sidebar-stat-item"><div class="stat-label">平均使用率</div><div class="stat-value '+rc(avgRate)+'">'+avgRate.toFixed(2)+'%</div></div>'+
+        '<div class="sidebar-stat-item"><div class="stat-label">最高使用率</div><div class="stat-value '+rc(maxRate)+'">'+maxRate+'%</div></div>'+
+        '<div class="sidebar-stat-item"><div class="stat-label">最低使用率</div><div class="stat-value '+rc(minRate)+'">'+minRate+'%</div></div>'+
+        '<div class="sidebar-stat-item"><div class="stat-label">平均可用病房数</div><div class="stat-value">'+fn(avgBeds)+'</div></div>'+
+        '<div class="sidebar-stat-item"><div class="stat-label">更新时间</div><div class="stat-value" style="font-size:13px">每日20:00</div></div>';
+    } else {
+      contentEl.innerHTML =
+        '<div class="sidebar-stat-item"><div class="stat-label">暂无历史数据</div></div>'+
+        '<div class="sidebar-stat-item"><div class="stat-label">更新时间</div><div class="stat-value" style="font-size:13px">每日20:00</div></div>';
+    }
+  }
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function populateFilters(){
+  var rs=document.getElementById('regionSelect');
+  rs.innerHTML='<option value="">全部区域</option>';
+  APP.HIERARCHY.regions.forEach(function(r){
+    rs.innerHTML+='<option value="'+r.region_id+'">'+r.region_name+'</option>';
+    r.subregions.forEach(function(sr){
+      rs.innerHTML+='<option value="'+sr.subregion_id+'">&nbsp;&nbsp;'+r.region_name+' › '+sr.subregion_name+'</option>';
+    });
+  });
+  updateHospitalOptions('');
+  updateDeptOptions('');
+}
+
+function updateHospitalOptions(rv){
+  var hs=document.getElementById('hospitalSelect');
+  hs.innerHTML='<option value="">全部医院</option>';
+  var hospitals = getHospitalsForRegion(rv);
+  hospitals.forEach(function(h){hs.innerHTML+='<option value="'+h.hospital_id+'">'+h.hospital_name+'</option>'});
+}
+
+function updateDeptOptions(hospitalId){
+  var ds=document.getElementById('deptSelect');
+  ds.innerHTML='<option value="">全部科室</option>';
+  var depts;
+  if(hospitalId){
+    depts = getDepartmentsForHospital(hospitalId);
+  } else {
+    depts = APP.HIERARCHY.departments;
+  }
+  depts.forEach(function(d){
+    var name = d.department_name || d.name;
+    ds.innerHTML+='<option value="'+name+'">'+name+'</option>';
+  });
+}
+
+function onRegionChange(){
+  updateHospitalOptions(document.getElementById('regionSelect').value);
+  document.getElementById('hospitalSelect').value='';
+  updateDeptOptions('');
+}
+
+function onHospitalChange(){
+  var hospitalId = document.getElementById('hospitalSelect').value;
+  updateDeptOptions(hospitalId);
+  document.getElementById('deptSelect').value='';
+}
+
+function onFilterChange(){
+  renderCurrentPage();
+}
+
+function resetFilters(){
+  document.getElementById('regionSelect').value='';
+  document.getElementById('hospitalSelect').value='';
+  document.getElementById('deptSelect').value='';
+  if(document.getElementById('startDate')){
+    document.getElementById('startDate').value='2023-12-01';
+    document.getElementById('endDate').value='2023-12-30';
+  }
+  updateHospitalOptions('');
+  updateDeptOptions('');
+  APP.drillLevel = 'region';
+  APP.drillRegionId = null;
+  APP.deptPage = 1;
+  renderCurrentPage();
+}
+
+function getFilters(){
+  return {
+    region: document.getElementById('regionSelect').value,
+    hospital: document.getElementById('hospitalSelect').value,
+    department: document.getElementById('deptSelect').value,
+    startDate: document.getElementById('startDate') ? document.getElementById('startDate').value : '',
+    endDate: document.getElementById('endDate') ? document.getElementById('endDate').value : ''
+  };
+}
+
+// ============================================================
+// RENDER DISPATCH
+// ============================================================
+function renderCurrentPage(){
+  if(APP.currentTab==='today') renderToday(); else renderMTD();
+}
+
+// ============================================================
+// TODAY PAGE
+// ============================================================
+function renderToday(){
+  var f=getFilters();
+  var data=APP.TODAY;
+  var hospitals=data.hospitals||[];
+
+  if(f.region && f.region!=='hk'){
+    hospitals=hospitals.filter(function(h){return h.subregion_id===f.region});
+  }
+
+  // Compute summary for filtered region
+  var summary=data.summary;
+  if(f.region && f.region!=='hk' && hospitals.length>0){
+    var tb=hospitals.reduce(function(s,h){return s+(h.total_beds||0)},0);
+    var ab=hospitals.reduce(function(s,h){return s+(h.available_beds||0)},0);
+    var ob=hospitals.reduce(function(s,h){return s+(h.occupied_beds||0)},0);
+    var or_=tb>0?Math.round(ob/tb*10000)/100:0;
+    var rn=f.region==='sr_jiulong'?'九龙':(f.region==='sr_xinjie'?'新界':(f.region==='sr_gangdao'?'港岛':f.region));
+    summary={region:{region_id:f.region,region_name:rn,total_beds:tb,available_beds:ab,occupied_beds:ob,occupancy_rate:or_},subregions:[]};
+  }
+
+  // Determine chart data
+  var chartMode, chartData, chartTitle;
+  if(f.hospital){
+    var hospitalData = hospitals.filter(function(h){return h.hospital_id===f.hospital});
+    var hdList = (data.hospital_departments||[]).filter(function(d){return d.hospital_id===f.hospital});
+    var depts = hdList.length>0 ? hdList[0].departments : [];
+    if(f.department){
+      depts = depts.filter(function(d){return d.department_name===f.department});
+      chartMode = 'department';
+      chartData = depts;
+      chartTitle = hospitalData[0].hospital_name + ' — ' + f.department + ' 使用率';
+    } else {
+      chartMode = 'departments';
+      chartData = depts;
+      chartTitle = hospitalData[0].hospital_name + ' 各科室使用率';
+    }
+  } else {
+    chartMode = 'hospitals';
+    chartData = hospitals;
+    var regionLabel = '全港';
+    if(f.region && f.region!=='hk'){
+      regionLabel = f.region==='sr_jiulong'?'九龙':(f.region==='sr_xinjie'?'新界':(f.region==='sr_gangdao'?'港岛':f.region));
+    }
+    chartTitle = regionLabel + '医院使用率';
+  }
+
+  renderSummaryCards(summary);
+  document.getElementById('todayBarTitle').textContent = chartTitle;
+  renderTodayBarChart(chartData, chartMode);
+  renderRegionDonutChart(summary);
+  renderCrossTable(chartData, chartMode, f);
+
+  // Update sidebar
+  var s = data.summary.region;
+  var fr = getFilters();
+  if(fr.region && fr.region!=='hk' && summary.region.region_id!=='hk'){
+    s = summary.region;
+  }
+  document.getElementById('ssTotalBeds').textContent = fn(s.total_beds);
+  document.getElementById('ssAvailableBeds').textContent = fn(s.available_beds);
+  document.getElementById('ssOccupancyRate').textContent = s.occupancy_rate + '%';
+  document.getElementById('ssOccupancyRate').className = 'stat-value ' + rc(s.occupancy_rate);
+}
+
+function renderSummaryCards(summary){
+  var c=document.getElementById('summaryCards');
+  var r=summary.region;
+  var subMap = {};
+  (summary.subregions||[]).forEach(function(sr){ subMap[sr.subregion_id] = sr; });
+
+  // 4 cards: 香港整体, 港岛, 九龙, 新界
+  var cards = [
+    {id:'hk', title:'香港整体', cls:'summary-card-hk', data:r},
+    {id:'sr_gangdao', title:'港岛', cls:'summary-card-gangdao', data:subMap['sr_gangdao']},
+    {id:'sr_jiulong', title:'九龙', cls:'summary-card-jiulong', data:subMap['sr_jiulong']},
+    {id:'sr_xinjie', title:'新界', cls:'summary-card-xinjie', data:subMap['sr_xinjie']}
+  ];
+
+  var html='';
+  cards.forEach(function(card, idx){
+    var d = card.data;
+    if(!d){
+      html+='<div class="summary-card '+card.cls+'"><div class="card-title">'+card.title+'</div><div style="padding:30px;opacity:.7">暂无数据</div></div>';
+      return;
+    }
+    html+=
+      '<div class="summary-card '+card.cls+'">'+
+        '<div class="card-title">'+card.title+'</div>'+
+        '<div class="card-ring" id="cardRing'+idx+'"></div>'+
+        '<div class="card-details">'+
+          '总病床: '+fn(d.total_beds)+'<br/>空闲: '+fn(d.available_beds)+
+          '<div class="yoy">同比变化: --</div>'+
+        '</div>'+
+      '</div>';
+  });
+  c.innerHTML = html;
+
+  // Render ring charts for each card
+  cards.forEach(function(card, idx){
+    if(!card.data) return;
+    renderCardRing('cardRing'+idx, card.data.occupancy_rate, card.cls);
+  });
+}
+
+function renderCardRing(domId, rate, cardCls){
+  var dom = document.getElementById(domId);
+  if(!dom) return;
+  var chart = echarts.init(dom);
+  APP.charts[domId] = chart;
+  var color;
+  if(cardCls.indexOf('hk')!==-1) color = '#2563EB';
+  else if(cardCls.indexOf('gangdao')!==-1) color = '#10B981';
+  else if(cardCls.indexOf('jiulong')!==-1) color = '#FB923C';
+  else color = '#6366F1';
+
+  chart.setOption({
+    series: [{
+      type: 'pie',
+      radius: ['70%', '90%'],
+      center: ['50%', '50%'],
+      silent: true,
+      label: { show: false },
+      emphasis: { disabled: true },
+      data: [
+        {value: rate, itemStyle: {color: 'rgba(255,255,255,.9)', borderColor: 'rgba(255,255,255,.3)', borderWidth: 1}},
+        {value: 100-rate, itemStyle: {color: 'rgba(255,255,255,.15)', borderColor: 'transparent'}}
+      ]
+    }],
+    graphic: [{
+      type: 'text',
+      left: 'center',
+      top: 'center',
+      style: {
+        text: rate+'%',
+        textAlign: 'center',
+        fill: '#fff',
+        fontSize: 16,
+        fontWeight: 700
+      }
+    }]
+  });
+}
+
+function renderRegionDonutChart(summary){
+  dc('regionDonutChart');
+  var dom=document.getElementById('regionDonutChart');
+  var chart=echarts.init(dom);
+  APP.charts['regionDonutChart']=chart;
+
+  var subregions = summary.subregions || [];
+  if(subregions.length===0){
+    chart.setOption({title:{text:'暂无数据',left:'center',top:'middle',textStyle:{color:'#6B7280'}}});
+    return;
+  }
+
+  var colors = ['#10B981','#FB923C','#6366F1'];
+  var seriesData = subregions.map(function(sr,i){
+    return {value:sr.occupancy_rate, name:sr.subregion_name, itemStyle:{color:colors[i%3]}};
+  });
+
+  chart.setOption({
+    tooltip:{trigger:'item',formatter:'{b}: {c}%'},
+    legend:{orient:'vertical',right:10,top:'center',textStyle:{color:'#6B7280',fontSize:11}},
+    series:[{
+      type:'pie',
+      radius:['40%','70%'],
+      center:['40%','50%'],
+      label:{show:true,formatter:'{b}\n{c}%',fontSize:10,color:'#6B7280'},
+      emphasis:{label:{fontSize:14,fontWeight:'bold'}},
+      data:seriesData
+    }],
+    graphic:[{
+      type:'text',
+      left:'40%',
+      top:'center',
+      style:{
+        text:summary.region.occupancy_rate+'%',
+        textAlign:'center',
+        fill: '#111827',
+        fontSize: 18,
+        fontWeight: 700
+      }
+    }]
+  });
+  window.addEventListener('resize',function(){chart.resize();});
+}
+
+function renderTodayBarChart(chartData, chartMode){
+  dc('todayBarChart');
+  var dom=document.getElementById('todayBarChart');
+  var chart=echarts.init(dom);
+  APP.charts['todayBarChart']=chart;
+
+  var names, rates, totals, frees;
+  if(chartMode === 'departments' || chartMode === 'department'){
+    names = chartData.map(function(d){return d.department_name});
+    rates = chartData.map(function(d){return d.occupancy_rate});
+    totals = chartData.map(function(d){return d.total_beds});
+    frees = chartData.map(function(d){return d.available_beds});
+  } else {
+    names = chartData.map(function(h){return h.hospital_name});
+    rates = chartData.map(function(h){return h.occupancy_rate});
+    totals = chartData.map(function(h){return h.total_beds});
+    frees = chartData.map(function(h){return h.available_beds});
+  }
+
+  if(names.length === 0){
+    chart.setOption({title:{text:'暂无数据',left:'center',top:'middle',textStyle:{color:'#6B7280'}}});
+    return;
+  }
+
+  var minRate = Math.min.apply(null, rates);
+  var yMin = Math.floor(minRate / 5) * 5;
+  if(yMin > minRate) yMin -= 5;
+
+  chart.setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:function(p){var i=p[0].dataIndex;return names[i]+'<br/>使用率: '+rates[i]+'%<br/>总病床: '+fn(totals[i])+'<br/>空床: '+fn(frees[i])}},
+    grid:{left:70,right:20,top:10,bottom:80},
+    xAxis:{type:'category',data:names,axisLabel:{color:'#6B7280',rotate:names.length>6?30:0,fontSize:names.length>8?10:12},axisLine:{lineStyle:{color:'#E5E7EB'}}},
+    yAxis:{type:'value',min:yMin,max:100,axisLabel:{color:'#6B7280',formatter:'{value}%'},splitLine:{lineStyle:{color:'#F3F4F6'}},axisLine:{lineStyle:{color:'#E5E7EB'}}},
+    series:[{type:'bar',data:rates,itemStyle:{color:function(p){var v=p.value;return v>=97?'#EF4444':v>=95?'#F59E0B':'#10B981'}},barWidth:names.length>10?'50%':'40%',label:{show:true,position:'top',formatter:'{c}%',color:'#111827',fontSize:names.length>10?9:12}}]
+  });
+  window.addEventListener('resize',function(){chart.resize();});
+}
+
+function renderCrossTable(chartData, chartMode, f){
+  var c=document.getElementById('crossTableContainer');
+
+  if(chartMode === 'departments' || chartMode === 'department'){
+    // Department detail table
+    var h='<table class="ct"><thead><tr><th>科室</th><th>总病床</th><th>占用</th><th>空床</th><th>使用率</th></tr></thead><tbody>';
+    chartData.forEach(function(d){
+      h+='<tr><td>'+d.department_name+'</td>';
+      h+='<td>'+fn(d.total_beds)+'</td>';
+      h+='<td>'+fn(d.occupied_beds)+'</td>';
+      h+='<td'+(d.available_beds===0?' class="zero"':'')+'>'+fn(d.available_beds)+'</td>';
+      h+='<td class="'+rc(d.occupancy_rate)+'">'+d.occupancy_rate+'%</td></tr>';
+    });
+    h+='</tbody></table>';
+    c.innerHTML=h;
+  } else {
+    // Cross table: departments x hospitals
+    var hdList = APP.TODAY.hospital_departments || [];
+    var hospitalIds = chartData.map(function(h){return h.hospital_id});
+    var hospitalNames = chartData.map(function(h){return h.hospital_name});
+
+    var filteredHD = hdList.filter(function(hd){return hospitalIds.indexOf(hd.hospital_id)!==-1});
+
+    if(filteredHD.length === 0){
+      c.innerHTML='<div style="color:#6B7280;padding:20px">暂无数据</div>';
+      return;
+    }
+
+    var allDeptNames = APP.HIERARCHY.departments.map(function(d){return d.department_name});
+    var deptFilter = f.department;
+    var displayDeptNames = deptFilter ? [deptFilter] : allDeptNames;
+
+    var h='<table class="ct"><thead><tr><th>科室</th>';
+    hospitalNames.forEach(function(name){h+='<th>'+name+'</th>'});
+    h+='</tr></thead><tbody>';
+
+    displayDeptNames.forEach(function(deptName){
+      h+='<tr><td>'+deptName+'</td>';
+      filteredHD.forEach(function(hd){
+        var dept = hd.departments.filter(function(d){return d.department_name===deptName});
+        var val = dept.length>0 ? dept[0].available_beds : null;
+        h+='<td'+(val===0?' class="zero"':'')+'>'+(val!=null?fn(val):'—')+'</td>';
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table>';
+    c.innerHTML=h;
+  }
+}
+
+// ============================================================
+// MTD PAGE
+// ============================================================
+function renderMTD(){
+  var mtd=APP.MTD;var dept=APP.DEPT;
+  var f=getFilters();
+
+  // Filter MTD data
+  var series=[];var subregionSeries=[];var hospitalSeries=[];
+  if(mtd){
+    series=mtd.series||[];subregionSeries=mtd.subregion_series||[];hospitalSeries=mtd.hospital_series||[];
+    if(f.startDate){series=series.filter(function(d){return d.date>=f.startDate});subregionSeries.forEach(function(sr){sr.series=sr.series.filter(function(d){return d.date>=f.startDate})});hospitalSeries.forEach(function(hs){hs.series=hs.series.filter(function(d){return d.date>=f.startDate})});}
+    if(f.endDate){series=series.filter(function(d){return d.date<=f.endDate});subregionSeries.forEach(function(sr){sr.series=sr.series.filter(function(d){return d.date<=f.endDate})});hospitalSeries.forEach(function(hs){hs.series=hs.series.filter(function(d){return d.date<=f.endDate})});}
+    if(f.region&&f.region!=='hk'){
+      subregionSeries=subregionSeries.filter(function(sr){return sr.subregion_id===f.region});
+      var allowedHospIds=[];
+      APP.HIERARCHY.regions.forEach(function(r){r.subregions.forEach(function(sr){if(sr.subregion_id===f.region||f.region==='hk'){allowedHospIds=allowedHospIds.concat(sr.hospitals.map(function(h){return h.hospital_id}))}})});
+      if(allowedHospIds.length>0)hospitalSeries=hospitalSeries.filter(function(hs){return allowedHospIds.indexOf(hs.hospital_id)!==-1});
+      var matchingSr=mtd.subregion_series.filter(function(sr){return sr.subregion_id===f.region});
+      if(matchingSr.length>0)series=matchingSr[0].series;
+    }
+    if(f.hospital){
+      hospitalSeries=hospitalSeries.filter(function(hs){return hs.hospital_id===f.hospital});
+      var matchHs=(mtd.hospital_series||[]).filter(function(hs){return hs.hospital_id===f.hospital});
+      if(matchHs.length>0)series=matchHs[0].series;
+    }
+  }
+
+  // Filter dept data
+  var deptRows=[];var deptDates=[];var deptDepts=[];
+  if(dept){
+    deptRows=dept.rows||[];deptDates=dept.dates||[];deptDepts=dept.departments||[];
+    if(f.startDate)deptRows=deptRows.filter(function(r){return r.date>=f.startDate});
+    if(f.endDate)deptRows=deptRows.filter(function(r){return r.date<=f.endDate});
+    if(f.department)deptRows=deptRows.filter(function(r){return r.department_name===f.department});
+    if(f.hospital)deptRows=deptRows.filter(function(r){return r.hospital_id===f.hospital});
+    if(f.region&&f.region!=='hk'){
+      var ah2=[];APP.HIERARCHY.regions.forEach(function(r){r.subregions.forEach(function(sr){if(sr.subregion_id===f.region)ah2=ah2.concat(sr.hospitals.map(function(h){return h.hospital_id}))})});
+      deptRows=deptRows.filter(function(r){return ah2.indexOf(r.hospital_id)!==-1});
+    }
+  }
+
+  document.getElementById('hospitalTrendTitle').textContent = f.hospital ? '医院使用率趋势' : '医院使用率趋势';
+
+  renderDrillDownChart(subregionSeries, hospitalSeries);
+  renderRegionTrendChart(subregionSeries);
+  renderHospitalTrendChart(hospitalSeries);
+  renderDeptTable(deptRows);
+  updateSidebarStats();
+}
+
+function renderDrillDownChart(subregionSeries, hospitalSeries){
+  dc('drillDownChart');
+  var dom=document.getElementById('drillDownChart');
+  var chart=echarts.init(dom);
+  APP.charts['drillDownChart']=chart;
+
+  var breadcrumb = document.getElementById('drillBreadcrumb');
+  var data, names, rates;
+
+  if(APP.drillLevel === 'region' || !APP.drillRegionId){
+    APP.drillLevel = 'region';
+    APP.drillRegionId = null;
+    breadcrumb.innerHTML = '';
+    if(!subregionSeries||subregionSeries.length===0){
+      chart.setOption({title:{text:'暂无数据',left:'center',top:'middle',textStyle:{color:'#6B7280'}}});
+      return;
+    }
+    names = subregionSeries.map(function(sr){return sr.subregion_name});
+    rates = subregionSeries.map(function(sr){
+      var sum=0;sr.series.forEach(function(d){sum+=d.occupancy_rate});
+      return sr.series.length>0 ? Math.round(sum/sr.series.length*100)/100 : 0;
+    });
+    data = subregionSeries;
+  } else {
+    breadcrumb.innerHTML = '<button onclick="APP.drillLevel=\'region\';APP.drillRegionId=null;renderCurrentPage()">← 返回区域</button>';
+    if(!hospitalSeries||hospitalSeries.length===0){
+      chart.setOption({title:{text:'暂无数据',left:'center',top:'middle',textStyle:{color:'#6B7280'}}});
+      return;
+    }
+    names = hospitalSeries.map(function(hs){return hs.hospital_name});
+    rates = hospitalSeries.map(function(hs){
+      var sum=0;hs.series.forEach(function(d){sum+=d.occupancy_rate});
+      return hs.series.length>0 ? Math.round(sum/hs.series.length*100)/100 : 0;
+    });
+    data = hospitalSeries;
+  }
+
+  if(names.length === 0){
+    chart.setOption({title:{text:'暂无数据',left:'center',top:'middle',textStyle:{color:'#6B7280'}}});
+    return;
+  }
+
+  var minRate = Math.min.apply(null, rates);
+  var yMin = Math.floor(minRate / 5) * 5;
+  if(yMin > minRate) yMin -= 5;
+
+  chart.off('click');
+  chart.setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:function(p){var i=p[0].dataIndex;return names[i]+'<br/>平均使用率: '+rates[i]+'%'}},
+    grid:{left:70,right:20,top:10,bottom:80},
+    xAxis:{type:'category',data:names,axisLabel:{color:'#6B7280',rotate:names.length>6?30:0,fontSize:11},axisLine:{lineStyle:{color:'#E5E7EB'}}},
+    yAxis:{type:'value',min:yMin,max:100,axisLabel:{color:'#6B7280',formatter:'{value}%'},splitLine:{lineStyle:{color:'#F3F4F6'}},axisLine:{lineStyle:{color:'#E5E7EB'}}},
+    series:[{type:'bar',data:rates.map(function(r,i){return{value:r,_subregionId:data[i].subregion_id||null};}),itemStyle:{color:function(p){return ['#10B981','#FB923C','#6366F1'][p.dataIndex%3];}},barWidth:'50%',label:{show:true,position:'top',formatter:'{c}%',color:'#111827',fontSize:11}}]
+  });
+
+  chart.on('click', function(params){
+    if(APP.drillLevel === 'region' && subregionSeries && subregionSeries.length > 0){
+      var sr = subregionSeries[params.dataIndex];
+      if(sr){
+        APP.drillLevel = 'hospital';
+        APP.drillRegionId = sr.subregion_id;
+        // Filter hospital series for this subregion
+        var regionHospitals = [];
+        APP.HIERARCHY.regions.forEach(function(r){
+          r.subregions.forEach(function(sub){
+            if(sub.subregion_id === sr.subregion_id){
+              regionHospitals = sub.hospitals;
+            }
+          });
+        });
+        var allowedIds = regionHospitals.map(function(h){return h.hospital_id});
+        var filteredHS = (APP.MTD.hospital_series||[]).filter(function(hs){return allowedIds.indexOf(hs.hospital_id)!==-1});
+        renderDrillDownChart(subregionSeries, filteredHS);
+      }
+    }
+  });
+  window.addEventListener('resize',function(){chart.resize();});
+}
+
+function renderRegionTrendChart(subregionSeries){
+  dc('regionTrendChart');
+  var dom=document.getElementById('regionTrendChart');
+  var chart=echarts.init(dom);
+  APP.charts['regionTrendChart']=chart;
+
+  if(!subregionSeries||subregionSeries.length===0){
+    chart.setOption({title:{text:'暂无数据',left:'center',top:'middle',textStyle:{color:'#6B7280'}}});
+    return;
+  }
+
+  var colors=['#10B981','#FB923C','#6366F1'];
+  var seriesList=[];
+  subregionSeries.forEach(function(sr,i){
+    seriesList.push({
+      name:sr.subregion_name,type:'line',
+      data:sr.series.map(function(d){return[d.date,d.occupancy_rate]}),
+      smooth:true,lineStyle:{width:2},itemStyle:{color:colors[i%3]},symbol:'circle',symbolSize:4
+    });
+  });
+
+  chart.setOption({
+    tooltip:{trigger:'axis'},
+    legend:{data:subregionSeries.map(function(sr){return sr.subregion_name}),textStyle:{color:'#6B7280'},top:0},
+    grid:{left:60,right:20,top:40,bottom:30},
+    xAxis:{type:'category',data:subregionSeries[0].series.map(function(d){return d.date}),axisLabel:{color:'#6B7280',rotate:30,fontSize:11},axisLine:{lineStyle:{color:'#E5E7EB'}}},
+    yAxis:{type:'value',min:function(){var all=[];subregionSeries.forEach(function(sr){sr.series.forEach(function(d){all.push(d.occupancy_rate)})});return Math.floor(Math.min.apply(null,all))-1}(),max:function(){var all=[];subregionSeries.forEach(function(sr){sr.series.forEach(function(d){all.push(d.occupancy_rate)})});return Math.ceil(Math.max.apply(null,all))+1}(),axisLabel:{color:'#6B7280',formatter:'{value}%'},splitLine:{lineStyle:{color:'#F3F4F6'}},axisLine:{lineStyle:{color:'#E5E7EB'}}},
+    series:seriesList
+  });
+  window.addEventListener('resize',function(){chart.resize();});
+}
+
+function renderHospitalTrendChart(hospitalSeries){
+  dc('hospitalTrendChart');
+  var dom=document.getElementById('hospitalTrendChart');
+  var chart=echarts.init(dom);
+  APP.charts['hospitalTrendChart']=chart;
+
+  if(!hospitalSeries||hospitalSeries.length===0){
+    chart.setOption({title:{text:'暂无数据',left:'center',top:'middle',textStyle:{color:'#6B7280'}}});
+    return;
+  }
+
+  var colors=['#2563EB','#10B981','#FB923C','#6366F1','#F59E0B','#EF4444','#8B5CF6','#14B8A6','#F97316'];
+  var seriesList=[];
+  hospitalSeries.forEach(function(hs,i){
+    seriesList.push({
+      name:hs.hospital_name,type:'line',
+      data:hs.series.map(function(d){return[d.date,d.occupancy_rate]}),
+      smooth:true,lineStyle:{width:2},itemStyle:{color:colors[i%colors.length]},symbol:'circle',symbolSize:4
+    });
+  });
+
+  chart.setOption({
+    tooltip:{trigger:'axis'},
+    legend:{data:hospitalSeries.map(function(hs){return hs.hospital_name}),textStyle:{color:'#6B7280'},top:0},
+    grid:{left:60,right:20,top:40,bottom:30},
+    xAxis:{type:'category',data:hospitalSeries[0].series.map(function(d){return d.date}),axisLabel:{color:'#6B7280',rotate:30,fontSize:11},axisLine:{lineStyle:{color:'#E5E7EB'}}},
+    yAxis:{type:'value',min:function(){var all=[];hospitalSeries.forEach(function(hs){hs.series.forEach(function(d){all.push(d.occupancy_rate)})});return Math.floor(Math.min.apply(null,all))-1}(),max:function(){var all=[];hospitalSeries.forEach(function(hs){hs.series.forEach(function(d){all.push(d.occupancy_rate)})});return Math.ceil(Math.max.apply(null,all))+1}(),axisLabel:{color:'#6B7280',formatter:'{value}%'},splitLine:{lineStyle:{color:'#F3F4F6'}},axisLine:{lineStyle:{color:'#E5E7EB'}}},
+    series:seriesList
+  });
+  window.addEventListener('resize',function(){chart.resize();});
+}
+
+function renderDeptTable(rows){
+  var c=document.getElementById('deptTableContainer');
+  if(!rows||rows.length===0){c.innerHTML='<div style="color:#6B7280;padding:20px">暂无科室数据，请导入 departments_table.json</div>';return}
+  var sk=APP.deptSort.key;var sd=APP.deptSort.dir;
+  rows.sort(function(a,b){
+    var va=a[sk]||0;var vb=b[sk]||0;
+    if(typeof va==='string')return sd==='asc'?va.localeCompare(vb):vb.localeCompare(va);
+    return sd==='asc'?va-vb:vb-va;
+  });
+  var total=rows.length;var tp=Math.ceil(total/APP.DEPT_PAGE_SIZE);
+  if(APP.deptPage>tp)APP.deptPage=1;
+  var start=(APP.deptPage-1)*APP.DEPT_PAGE_SIZE;
+  var pageRows=rows.slice(start,start+APP.DEPT_PAGE_SIZE);
+  var h='<table class="dt"><thead><tr>';
+  var cols=[{key:'date',label:'日期'},{key:'department_name',label:'科室'},{key:'hospital_name',label:'医院'},{key:'total_beds',label:'总病床'},{key:'occupied_beds',label:'占用'},{key:'available_beds',label:'空床'},{key:'occupancy_rate',label:'使用率'}];
+  cols.forEach(function(col){
+    var isSorted=sk===col.key;var arrow=isSorted?(sd==='asc'?'▲':'▼'):'⇅';
+    h+='<th class="'+(isSorted?'sorted':'')+'" onclick="sortDeptTable(\''+col.key+'\')">'+col.label+'<span class="sa">'+arrow+'</span></th>';
+  });
+  h+='</tr></thead><tbody>';
+  pageRows.forEach(function(row){
+    h+='<tr>';
+    h+='<td>'+row.date+'</td>';
+    h+='<td>'+row.department_name+'</td>';
+    h+='<td>'+row.hospital_name+'</td>';
+    h+='<td class="num">'+fn(row.total_beds)+'</td>';
+    h+='<td class="num">'+fn(row.occupied_beds)+'</td>';
+    h+='<td class="num">'+fn(row.available_beds)+'</td>';
+    h+='<td class="num '+rc(row.occupancy_rate)+'">'+row.occupancy_rate+'%</td>';
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  h+='<div class="pg"><span>共 '+total+' 条，第 '+APP.deptPage+'/'+tp+' 页</span><div>';
+  h+='<button onclick="APP.deptPage=1;renderCurrentPage()" '+(APP.deptPage<=1?'disabled':'')+'>首页</button>';
+  h+='<button onclick="APP.deptPage--;renderCurrentPage()" '+(APP.deptPage<=1?'disabled':'')+'>上一页</button>';
+  h+='<button onclick="APP.deptPage++;renderCurrentPage()" '+(APP.deptPage>=tp?'disabled':'')+'>下一页</button>';
+  h+='<button onclick="APP.deptPage='+tp+';renderCurrentPage()" '+(APP.deptPage>=tp?'disabled':'')+'>末页</button>';
+  h+='</div></div>';
+  c.innerHTML=h;
+}
+
+function sortDeptTable(key){
+  if(APP.deptSort.key===key){APP.deptSort.dir=APP.deptSort.dir==='asc'?'desc':'asc'}
+  else{APP.deptSort.key=key;APP.deptSort.dir='desc'}
+  APP.deptPage=1;renderCurrentPage();
+}
+
+// ============================================================
+// IMPORT DIALOG
+// ============================================================
+function showImportDialog(){document.getElementById('importDialog').classList.add('show')}
+function closeImportDialog(){document.getElementById('importDialog').classList.remove('show')}
+
+function doImport(){
+  var files={today:document.getElementById('importToday').files[0],mtd:document.getElementById('importMtd').files[0],dept:document.getElementById('importDept').files[0]};
+  var promises=[];var keys=[];
+  if(files.today){keys.push('today');promises.push(files.today.text().then(function(t){return JSON.parse(t)}))}
+  if(files.mtd){keys.push('mtd');promises.push(files.mtd.text().then(function(t){return JSON.parse(t)}))}
+  if(files.dept){keys.push('dept');promises.push(files.dept.text().then(function(t){return JSON.parse(t)}))}
+  if(promises.length===0){showToast('请选择至少一个文件','err');return}
+  Promise.all(promises).then(function(results){
+    results.forEach(function(data,i){
+      var key=keys[i];
+      if(key==='today'){APP.TODAY=data;APP.dataSource='imported'}
+      if(key==='mtd'){APP.MTD=data;APP.dataSource='imported'}
+      if(key==='dept'){APP.DEPT=data;APP.dataSource='imported'}
+    });
+    rebuildHierarchy();
+    document.getElementById('dataBadge').textContent='已导入';
+    document.getElementById('dataBadge').className='data-badge imported';
+    closeImportDialog();renderCurrentPage();
+    showToast('数据导入成功！共导入 '+results.length+' 个文件','ok');
+  }).catch(function(e){showToast('导入失败: '+e.message,'err')});
+}
+
+function rebuildHierarchy(){
+  var data = APP.TODAY;
+  if(!data || !data.hospitals) return;
+  var subregionMap = {};
+  var subregionNames = {'sr_jiulong':'九龙','sr_xinjie':'新界','sr_gangdao':'港岛'};
+  (data.hospitals||[]).forEach(function(h){
+    if(!subregionMap[h.subregion_id]){
+      subregionMap[h.subregion_id] = {
+        subregion_id: h.subregion_id,
+        subregion_name: h.subregion_name || subregionNames[h.subregion_id] || h.subregion_id,
+        hospitals: []
+      };
+    }
+    subregionMap[h.subregion_id].hospitals.push({hospital_id:h.hospital_id, hospital_name:h.hospital_name});
+  });
+  var subregions = Object.values(subregionMap);
+  APP.HIERARCHY.regions = [{region_id:'hk',region_name:data.summary.region.region_name||'香港',subregions:subregions}];
+  if(data.hospital_departments && data.hospital_departments.length > 0){
+    var deptSet = {};
+    data.hospital_departments.forEach(function(hd){hd.departments.forEach(function(d){deptSet[d.department_name]=true;})});
+    var deptNames = Object.keys(deptSet).sort();
+    APP.HIERARCHY.departments = deptNames.map(function(name,i){return {department_id:'dept_'+(i+1),department_name:name};});
+  }
+  populateFilters();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function init(){
+  if(APP.TODAY && APP.TODAY.hospitals && APP.TODAY.hospitals.length > 0){
+    var hasRealNames = APP.TODAY.hospitals.some(function(h){
+      return h.hospital_name && h.hospital_name !== '九龙' && h.hospital_name !== '新界' && h.hospital_name !== '港岛';
+    });
+    if(hasRealNames){ rebuildHierarchy(); } else { populateFilters(); }
+  } else { populateFilters(); }
+
+  if(typeof TODAY_DATA!=='undefined'||typeof MTD_DATA!=='undefined'||typeof DEPT_DATA!=='undefined'){
+    document.getElementById('dataBadge').textContent='外部数据';
+    document.getElementById('dataBadge').className='data-badge imported';
+  }
+
+  updateSidebarStats();
+  renderCurrentPage();
+}
+
+function tryFetchExternalData(){
+  var basePath='./data/';
+  Promise.all([
+    fetch(basePath+'today.json').then(function(r){return r.json()}).catch(function(){return null}),
+    fetch(basePath+'mtd_summary.json').then(function(r){return r.json()}).catch(function(){return null}),
+    fetch(basePath+'departments_table.json').then(function(r){return r.json()}).catch(function(){return null})
+  ]).then(function(results){
+    if(results[0]){APP.TODAY=results[0];APP.dataSource='fetched'}
+    if(results[1]){APP.MTD=results[1];APP.dataSource='fetched'}
+    if(results[2]){APP.DEPT=results[2];APP.dataSource='fetched'}
+    if(results[0]||results[1]||results[2]){
+      document.getElementById('dataBadge').textContent='外部加载';
+      document.getElementById('dataBadge').className='data-badge imported';
+      rebuildHierarchy();renderCurrentPage();
+    }
+  }).catch(function(){});
+}
+
+init();
+tryFetchExternalData();
+</script>
+</body>
+</html>

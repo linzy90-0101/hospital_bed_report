@@ -1,0 +1,13 @@
+{
+  "name": "hk-bed-report",
+  "backgroundColor": "transparent",
+  "textStyle": { "color": "#111827", "fontFamily": "'Inter','Noto Sans SC',system-ui,sans-serif" },
+  "color": ["#2563EB","#10B981","#FB923C","#6366F1","#F59E0B","#EF4444"],
+  "title": { "textStyle": { "color": "#111827", "fontSize": 16, "fontWeight": 600 } },
+  "tooltip": { "backgroundColor": "#FFFFFF", "borderColor": "#E5E7EB", "textStyle": { "color": "#111827" } },
+  "legend": { "textStyle": { "color": "#6B7280" } },
+  "categoryAxis": { "axisLine": { "lineStyle": { "color": "#E5E7EB" } }, "axisLabel": { "color": "#6B7280" } },
+  "valueAxis": { "splitLine": { "lineStyle": { "color": "#F3F4F6" } }, "axisLine": { "lineStyle": { "color": "#E5E7EB" } }, "axisLabel": { "color": "#6B7280" } },
+  "rateThresholds": { "danger": 97, "warning": 95, "success": 0 },
+  "rateColors": { "danger": "#EF4444", "warning": "#F59E0B", "success": "#10B981" }
+}

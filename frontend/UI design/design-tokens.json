@@ -1,0 +1,24 @@
+{
+  "meta": { "name": "hk-bed-report", "mode": "light", "version": "1.0.0" },
+  "color": {
+    "primary": "#2563EB", "primary-600": "#1D4ED8",
+    "surface": "#FFFFFF", "page-bg": "#F6F8FA",
+    "text-primary": "#111827", "text-muted": "#6B7280",
+    "success": "#10B981", "warning": "#F59E0B", "danger": "#EF4444",
+    "region-1": "#10B981", "region-1-600": "#059669",
+    "region-2": "#FB923C", "region-2-600": "#F97316",
+    "region-3": "#6366F1", "region-3-600": "#4F46E5",
+    "card-hk": { "from": "#2563EB", "to": "#1D4ED8" },
+    "card-gangdao": { "from": "#10B981", "to": "#059669" },
+    "card-jiulong": { "from": "#FB923C", "to": "#F97316" },
+    "card-xinjie": { "from": "#6366F1", "to": "#4F46E5" },
+    "chartPalette": ["#2563EB","#10B981","#FB923C","#6366F1","#F59E0B","#EF4444"]
+  },
+  "typography": {
+    "fontFamily": "'Inter','Noto Sans SC',system-ui,sans-serif",
+    "h1": "28px", "h2": "20px", "h3": "16px", "body": "14px", "caption": "12px"
+  },
+  "spacing": { "xs": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px" },
+  "radii": { "sm": "4px", "md": "8px", "lg": "12px" },
+  "layout": { "sidebarWidth": "240px", "headerHeight": "72px" }
+}
