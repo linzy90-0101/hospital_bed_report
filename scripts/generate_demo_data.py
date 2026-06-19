@@ -14,16 +14,20 @@ HOSPITALS = {
         {'hospital_id': 'hosp_qmh', 'hospital_name': '玛丽医院', 'total_beds': 18000, 'available_beds': 420, 'occupied_beds': 17580, 'occupancy_rate': 97.67},
         {'hospital_id': 'hosp_pyn', 'hospital_name': '东区尤德夫人那打素医院', 'total_beds': 14000, 'available_beds': 350, 'occupied_beds': 13650, 'occupancy_rate': 97.50},
         {'hospital_id': 'hosp_ruttonjee', 'hospital_name': '律敦治医院', 'total_beds': 8282, 'available_beds': 204, 'occupied_beds': 8078, 'occupancy_rate': 97.54},
+        {'hospital_id': 'hosp_gh', 'hospital_name': '葛量洪医院', 'total_beds': 6000, 'available_beds': 150, 'occupied_beds': 5850, 'occupancy_rate': 97.50},
     ],
     'sr_jiulong': [
         {'hospital_id': 'hosp_qeh', 'hospital_name': '伊丽莎白医院', 'total_beds': 18000, 'available_beds': 450, 'occupied_beds': 17550, 'occupancy_rate': 97.50},
-        {'hospital_id': 'hosp_uch', 'hospital_name': '联合医院', 'total_beds': 12000, 'available_beds': 320, 'occupied_beds': 11680, 'occupancy_rate': 97.33},
+        {'hospital_id': 'hosp_uch', 'hospital_name': '基督教联合医院', 'total_beds': 12000, 'available_beds': 320, 'occupied_beds': 11680, 'occupancy_rate': 97.33},
         {'hospital_id': 'hosp_kwh', 'hospital_name': '广华医院', 'total_beds': 9634, 'available_beds': 260, 'occupied_beds': 9374, 'occupancy_rate': 97.30},
+        {'hospital_id': 'hosp_kh', 'hospital_name': '九龙医院', 'total_beds': 8000, 'available_beds': 200, 'occupied_beds': 7800, 'occupancy_rate': 97.50},
+        {'hospital_id': 'hosp_pmh', 'hospital_name': '玛嘉烈医院', 'total_beds': 9000, 'available_beds': 250, 'occupied_beds': 8750, 'occupancy_rate': 97.22},
     ],
     'sr_xinjie': [
         {'hospital_id': 'hosp_pwh', 'hospital_name': '威尔斯亲王医院', 'total_beds': 16000, 'available_beds': 550, 'occupied_beds': 15450, 'occupancy_rate': 96.56},
         {'hospital_id': 'hosp_tmh', 'hospital_name': '屯门医院', 'total_beds': 14000, 'available_beds': 500, 'occupied_beds': 13500, 'occupancy_rate': 96.43},
         {'hospital_id': 'hosp_ndh', 'hospital_name': '北区医院', 'total_beds': 9630, 'available_beds': 354, 'occupied_beds': 9276, 'occupancy_rate': 96.32},
+        {'hospital_id': 'hosp_tpnh', 'hospital_name': '大埔那打素医院', 'total_beds': 7000, 'available_beds': 180, 'occupied_beds': 6820, 'occupancy_rate': 97.43},
     ],
 }
 
@@ -47,14 +51,18 @@ DEPT_AVAILABLE = {
     'hosp_qmh': {'内科': 250, '精神科': 100, '外科': 70},
     'hosp_pyn': {'内科': 180, '康复科': 100, '儿科': 70},
     'hosp_ruttonjee': {'内科': 120, '骨科': 84},
+    'hosp_gh': {'内科': 80, '老年科': 70},
     # 九龙区
     'hosp_qeh': {'内科': 280, '外科': 100, '精神科': 70},
     'hosp_uch': {'内科': 180, '妇产科': 90, '儿科': 50},
     'hosp_kwh': {'内科': 150, '骨科': 110},
+    'hosp_kh': {'内科': 100, '康复科': 100},
+    'hosp_pmh': {'内科': 120, '外科': 80, '精神科': 50},
     # 新界区
     'hosp_pwh': {'内科': 300, '外科': 150, '精神科': 100},
     'hosp_tmh': {'内科': 280, '康复科': 130, '老年科': 90},
     'hosp_ndh': {'内科': 200, '儿科': 154},
+    'hosp_tpnh': {'内科': 100, '老年科': 80},
 }
 
 # Department total beds distribution per hospital (approximate ratios)

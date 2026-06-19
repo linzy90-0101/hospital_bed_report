@@ -790,10 +790,10 @@ var APP = APP || {};
 
 APP.TODAY = (typeof TODAY_DATA !== 'undefined') ? TODAY_DATA : {
   "timestamp":"2026-06-13T20:00:00+08:00",
-  "summary":{"region":{"region_id":"hk","region_name":"香港","total_beds":149546,"available_beds":4208,"occupied_beds":145338,"occupancy_rate":97.19},"subregions":[
+  "summary":{"region":{"region_id":"hk","region_name":"香港","total_beds":149546,"available_beds":4188,"occupied_beds":145358,"occupancy_rate":97.20},"subregions":[
     {"subregion_id":"sr_gangdao","subregion_name":"港岛","total_beds":46282,"available_beds":1124,"occupied_beds":45158,"occupancy_rate":97.57},
     {"subregion_id":"sr_jiulong","subregion_name":"九龙","total_beds":56634,"available_beds":1480,"occupied_beds":55154,"occupancy_rate":97.39},
-    {"subregion_id":"sr_xinjie","subregion_name":"新界","total_beds":46630,"available_beds":1604,"occupied_beds":45026,"occupancy_rate":96.56}
+    {"subregion_id":"sr_xinjie","subregion_name":"新界","total_beds":46630,"available_beds":1584,"occupied_beds":45046,"occupancy_rate":96.60}
   ]},
   "hospitals":[
     {"hospital_id":"hosp_qmh","hospital_name":"玛丽医院","subregion_id":"sr_gangdao","total_beds":18000,"available_beds":420,"occupied_beds":17580,"occupancy_rate":97.67},
@@ -807,7 +807,7 @@ APP.TODAY = (typeof TODAY_DATA !== 'undefined') ? TODAY_DATA : {
     {"hospital_id":"hosp_pmh","hospital_name":"玛嘉烈医院","subregion_id":"sr_jiulong","total_beds":9000,"available_beds":250,"occupied_beds":8750,"occupancy_rate":97.22},
     {"hospital_id":"hosp_pwh","hospital_name":"威尔斯亲王医院","subregion_id":"sr_xinjie","total_beds":16000,"available_beds":550,"occupied_beds":15450,"occupancy_rate":96.56},
     {"hospital_id":"hosp_tmh","hospital_name":"屯门医院","subregion_id":"sr_xinjie","total_beds":14000,"available_beds":500,"occupied_beds":13500,"occupancy_rate":96.43},
-    {"hospital_id":"hosp_tph","hospital_name":"大埔那打素医院","subregion_id":"sr_xinjie","total_beds":7000,"available_beds":200,"occupied_beds":6800,"occupancy_rate":97.14},
+    {"hospital_id":"hosp_tpnh","hospital_name":"大埔那打素医院","subregion_id":"sr_xinjie","total_beds":7000,"available_beds":180,"occupied_beds":6820,"occupancy_rate":97.43},
     {"hospital_id":"hosp_ndh","hospital_name":"北区医院","subregion_id":"sr_xinjie","total_beds":9630,"available_beds":354,"occupied_beds":9276,"occupancy_rate":96.32}
   ],
   "hospital_departments":[
@@ -998,7 +998,7 @@ APP.TODAY = (typeof TODAY_DATA !== 'undefined') ? TODAY_DATA : {
       {"department_name":"重症监护科","total_beds":420,"available_beds":0,"occupied_beds":420,"occupancy_rate":100.0},
       {"department_name":"骨科","total_beds":840,"available_beds":0,"occupied_beds":840,"occupancy_rate":100.0}
     ]},
-    {"hospital_id":"hosp_tph","hospital_name":"大埔那打素医院","departments":[
+    {"hospital_id":"hosp_tpnh","hospital_name":"大埔那打素医院","departments":[
       {"department_name":"儿科","total_beds":560,"available_beds":0,"occupied_beds":560,"occupancy_rate":100.0},
       {"department_name":"内科","total_beds":2100,"available_beds":100,"occupied_beds":2000,"occupancy_rate":95.24},
       {"department_name":"外科","total_beds":1050,"available_beds":0,"occupied_beds":1050,"occupancy_rate":100.0},
@@ -1059,7 +1059,7 @@ APP.HIERARCHY = {
     { subregion_id:'sr_xinjie', subregion_name:'新界', hospitals: [
       {hospital_id:'hosp_pwh', hospital_name:'威尔斯亲王医院'},
       {hospital_id:'hosp_tmh', hospital_name:'屯门医院'},
-      {hospital_id:'hosp_tph', hospital_name:'大埔那打素医院'},
+      {hospital_id:'hosp_tpnh', hospital_name:'大埔那打素医院'},
       {hospital_id:'hosp_ndh', hospital_name:'北区医院'}
     ]}
   ]}],
